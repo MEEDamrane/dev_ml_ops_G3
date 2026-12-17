@@ -18,7 +18,10 @@ def isolated_energy_dataset(tmp_path_factory):
     })
     frame["meter_reading"] = 30 + frame["sqm"] * 0.04 + frame["air_temperature"] * 2
     frame.to_parquet(path, index=False)
+    previous = config.MODELS_DIR
+    config.MODELS_DIR = path.parent / "models"
     original = config.DATA_PATH
     config.DATA_PATH = path
     yield
     config.DATA_PATH = original
+    config.MODELS_DIR = previous
