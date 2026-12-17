@@ -21,6 +21,8 @@
 
 Parquet et rapport Pandera regeneres par les scripts existants. Notebook execute sur le train, dix figures EDA, dictionnaire de variables, decoupage par jour et tests anti-fuite disponibles.
 
-## Sprint 4 - validation partielle le 17 decembre 2026
+## Sprint 4 — validé le 17 décembre 2026
 
-Les seuils de MAE et de couverture sont atteints. La prevision sur 24 heures est verifiee. Les 26 tests passent sous Python 3.12.10 avec 167 avertissements (DLL XGBoost bloquee, colonnes integralement absentes dans certains plis et noms de variables LightGBM). Il reste a entrainer et optimiser XGBoost dans un environnement autorise. Voir [le rapport](choix-modele.md) et [la fiche du modele](model_card.md).
+Les sept régressions ont été comparées, dont XGBoost 3.4.1. Recherche temporelle pour Random Forest, XGBoost et LightGBM. Random Forest retenue en validation. Gain de 15,07 % en MAE et couverture de 80,28 % sur le test. Les 1 050 journées bâtiment ont 24 sorties chacune. Les 27 tests passent sous Python 3.12.10 avec 203 avertissements concernant le retard hebdomadaire absent dans certains plis synthétiques et les noms des variables LightGBM. La simulation de planning relève d’un autre lot.
+
+Voir [le rapport](choix-modele.md) et [la fiche du modèle](model_card.md).

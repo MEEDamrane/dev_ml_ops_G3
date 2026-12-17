@@ -8,32 +8,33 @@ Les fractions 70/15/15 portent sur les jours communs. L'entraînement se termine
 
 ## Comparaison en validation
 
-Onze modèles ajustés hors essais de recherche, dont deux constantes, six régressions et trois LightGBM quantiles. Trois références historiques supplémentaires sans ajustement. XGBoost installé mais bloqué par Windows (DLL, erreur 4551), donc absent des résultats. Le pipeline l'inclut quand le chargement est autorisé.
+Douze modèles ajustés hors essais de recherche, dont deux constantes, sept régressions et trois LightGBM quantiles. Trois références historiques supplémentaires sans ajustement. La mise à jour vers XGBoost 3.4.1 a permis de terminer la comparaison avec les mêmes plis et critères. Le test déjà évalué a été rejoué sans modifier les réglages en fonction des scores de test.
 
 | Modèle | MAE kWh | RMSE kWh | R² | WAPE % | Ajustement et recherche (s) | Prédiction du lot (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Moyenne | 99,000 | 140,304 | 0,000 | 87,54 | 0,27 | 0,024 |
-| Médiane | 96,412 | 153,044 | −0,190 | 85,25 | 0,28 | 0,025 |
+| Moyenne | 99,000 | 140,304 | 0,000 | 87,54 | 0,43 | 0,028 |
+| Médiane | 96,412 | 153,044 | −0,190 | 85,25 | 0,27 | 0,035 |
 | Dernière valeur | 14,317 | 28,085 | 0,960 | 12,66 | — | — |
 | J−1 | 6,340 | 14,239 | 0,990 | 5,61 | — | — |
 | J−7 | 7,640 | 18,078 | 0,983 | 6,75 | — | — |
 | Régression linéaire | 7,141 | 13,387 | 0,991 | 6,31 | 0,32 | 0,026 |
-| Ridge | 7,141 | 13,387 | 0,991 | 6,31 | 0,30 | 0,026 |
-| Arbre | 7,378 | 15,575 | 0,988 | 6,52 | 1,74 | 0,033 |
-| **Random Forest** | **4,944** | 10,952 | 0,994 | 4,37 | 26,14 | 0,221 |
-| Gradient Boosting | 5,647 | 11,559 | 0,993 | 4,99 | 9,47 | 0,040 |
-| LightGBM | 5,475 | 10,804 | 0,994 | 4,84 | 2,29 | 0,089 |
+| Ridge | 7,141 | 13,387 | 0,991 | 6,31 | 0,28 | 0,025 |
+| Arbre | 7,378 | 15,575 | 0,988 | 6,52 | 1,75 | 0,033 |
+| **Random Forest** | **4,944** | 10,952 | 0,994 | 4,37 | 25,03 | 0,200 |
+| Gradient Boosting | 5,647 | 11,559 | 0,993 | 4,99 | 9,11 | 0,049 |
+| XGBoost | 5,254 | 11,299 | 0,994 | 4,65 | 3,13 | 0,048 |
+| LightGBM | 5,475 | 10,804 | 0,994 | 4,84 | 1,79 | 0,061 |
 
 Les références saisonnières disposent chacune de 25 086 mesures en validation. La MAE de validation des modèles ajustés détermine le choix. LightGBM est plus rapide et présente une RMSE légèrement moindre. La forêt réduit davantage l'erreur absolue. Sa structure est moins lisible qu'un arbre seul.
 
-La recherche aléatoire teste trois combinaisons par famille sur 10 000 lignes du train, trois plis chronologiques croissants puis ajustement complet. MAE moyenne et écart type de la meilleure combinaison sur les plis, 6,650 ± 0,719 pour la forêt et 6,900 ± 0,695 pour LightGBM. Forêt retenue avec 100 arbres, profondeur libre, minimum 5 observations pour diviser, 4 par feuille, sous-échantillon bootstrap de 20 %, graine 42.
+La recherche aléatoire teste trois combinaisons par famille sur 10 000 lignes du train, trois plis chronologiques croissants puis ajustement complet. MAE moyenne et écart type de la meilleure combinaison sur les plis, 6,650 ± 0,719 pour la forêt, 6,900 ± 0,695 pour LightGBM et 7,503 ± 1,123 pour XGBoost. XGBoost utilise 150 arbres, profondeur 6, taux 0,2, fraction de lignes 1 et fraction de colonnes 0,9. Forêt retenue avec 100 arbres, profondeur libre, minimum 5 observations pour diviser, 4 par feuille, sous-échantillon bootstrap de 20 %, graine 42.
 
 ## Test indépendant
 
-- MAE 5,344 kWh, RMSE 10,561 kWh, R² 0,9945 et WAPE 4,90 %. Temps de prédiction ponctuelle de 0,184 s pour 25 192 lignes. Entraînement complet en 49,50 s avec un pic de mémoire résidente du processus de 601 Mo.
+- MAE 5,344 kWh, RMSE 10,561 kWh, R² 0,9945 et WAPE 4,90 %. Temps de prédiction ponctuelle de 0,172 s pour 25 192 lignes. Entraînement complet en 47,04 s avec un pic de mémoire résidente du processus de 731 Mo.
 - Sur les 25 176 lignes communes, MAE de 5,345 contre 6,293 à J−1, 9,515 à J−7 et 14,124 pour la dernière valeur. **Gain de 15,07 %** sur la meilleure référence saisonnière, seuil de 10 % atteint.
 - **Couverture de 80,28 %** dans la plage exigée de 75 à 85 %. Largeur moyenne de 16,506 kWh. Croisements bruts sur 3,66 % des lignes, aucun après tri des trois sorties par ligne. Pertes pinball corrigées de 1,368, 2,695 et 1,356 aux quantiles 10, 50 et 90 %.
-- Les 24 prévisions du premier jour complet ont été reproduites avec la fonction applicative. Voir le [profil des quantiles](../artifacts/figures/quantiles.png).
+- Les 1 050 journées bâtiment comportent chacune 24 prévisions, soit 25 200 sorties. Huit heures sans mesure réelle sont exclues des scores. Les 24 prévisions du premier jour complet ont été reproduites avec la fonction applicative. Voir le [profil des quantiles](../artifacts/figures/quantiles.png).
 
 ## Limites
 

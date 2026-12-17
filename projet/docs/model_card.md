@@ -17,7 +17,7 @@ python -m monprojet.evaluate
 python -m pytest -v
 ```
 
-Le périmètre par défaut est de dix bâtiments. La version des données correspond au SHA-256 a880ba7c8fc808d8c8f8f66aafa3066760b05a02e9267cb08d2878d1da888f15 du Parquet préparé. Graine 42. L'environnement Windows de validation a bloqué XGBoost. Sa disponibilité peut changer le classement lors d'une nouvelle exécution. Conserver un nouveau test indépendant pour toute nouvelle itération de sélection.
+Le périmètre par défaut est de dix bâtiments. La version des données correspond au SHA-256 a880ba7c8fc808d8c8f8f66aafa3066760b05a02e9267cb08d2878d1da888f15 du Parquet préparé. Graine 42. La version XGBoost 3.4.1 a été validée sous Windows avec Python 3.12.10. Le fichier forecast_daily.parquet contient les 24 sorties par jour et par bâtiment, y compris aux heures sans mesure. Conserver un nouveau test indépendant pour toute nouvelle itération de sélection.
 
 ## Exemple applicatif
 
