@@ -9,3 +9,4 @@ data/processed/*
 !data/processed/.gitkeep
 models/*.joblib
 models/metrics.json
+artifacts/reports/largest_errors.csv

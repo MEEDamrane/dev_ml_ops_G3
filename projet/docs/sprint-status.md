@@ -17,6 +17,10 @@
 - Validation Pandera passee; 0 ligne sans metadonnees, 0 ligne sans meteo, 281 valeurs atypiques IQR signalees et conservees.
 - Les statistiques detaillees restent dans `data/processed/quality_report.json` et sont regenerees a chaque execution.
 
-## Hors perimetre
+## Sprint 3 - valide le 17 decembre 2026
 
-Modelisation probabiliste, optimisation, application, deploiement et sprints 3 a 10.
+Parquet et rapport Pandera regeneres par les scripts existants. Notebook execute sur le train, dix figures EDA, dictionnaire de variables, decoupage par jour et tests anti-fuite disponibles.
+
+## Sprint 4 - validation partielle le 17 decembre 2026
+
+Les seuils de MAE et de couverture sont atteints. La prevision sur 24 heures est verifiee. Les 26 tests passent sous Python 3.12.10 avec 167 avertissements (DLL XGBoost bloquee, colonnes integralement absentes dans certains plis et noms de variables LightGBM). Il reste a entrainer et optimiser XGBoost dans un environnement autorise. Voir [le rapport](choix-modele.md) et [la fiche du modele](model_card.md).
