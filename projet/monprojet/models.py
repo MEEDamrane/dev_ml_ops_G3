@@ -38,13 +38,9 @@ def candidates() -> dict:
             "gradient_boosting": GradientBoostingRegressor(subsample=.35, random_state=config.SEED),
         }
         from lightgbm import LGBMRegressor
-        try:
-            from xgboost import XGBRegressor
-        except (ImportError, OSError, RuntimeError, ValueError) as exc:
-            import warnings
-            warnings.warn(f"XGBoost indisponible: {exc}")
-        else:
-            result["xgboost"] = XGBRegressor(n_jobs=2, random_state=config.SEED)
+        from xgboost import XGBRegressor
+
+        result["xgboost"] = XGBRegressor(n_jobs=2, random_state=config.SEED)
         result["lightgbm"] = LGBMRegressor(n_jobs=2, random_state=config.SEED,
                                             verbosity=-1, subsample_freq=1)
         return result

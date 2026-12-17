@@ -100,6 +100,12 @@ def main():
     latency["test"] = perf_counter() - tick
     ordered, interval = intervals(quantiles, T, t.to_numpy())
     paired = paired_errors(T, t, point)
+    if paired["rows"]:
+        errors = paired["mae"]
+        paired["gain_by_reference"] = {
+            name: 1 - errors["model"] / error if error else None
+            for name, error in errors.items() if name != "model"
+        }
     predictions = frame.loc[T.index, ["timestamp", "building_id"]].copy()
     predictions["actual"] = t
     predictions["prediction"] = point
@@ -116,7 +122,7 @@ def main():
     save("best_params", {k: val for k, val in params.items()
                          if not isinstance(val, float) or np.isfinite(val)})
     save("feature_schema", dict(features=list(X), dtypes=X.dtypes.astype(str).to_dict(),
-                                target=config.TARGET, horizon_hours=24, frequency="hourly",
+                                unit="kWh", target=config.TARGET, horizon_hours=24, frequency="hourly",
                                 output=["prediction", "q10", "q50", "q90"]))
     metrics = dict(main_metric="mae", best=best, results=results, validation=results,
                    test=scores(t, point), paired=paired, quantile_validation=validation,

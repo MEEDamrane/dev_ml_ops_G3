@@ -55,6 +55,22 @@ def report(predictions):
     df.nlargest(20,"error").to_csv(reports/"largest_errors.csv",index=False)
 
     counts = df.groupby(["building_id","date"]).size()
+    # Complete the forecast grid without ever imputing missing test labels.
+    dates = pd.date_range(df.date.min(), df.date.max(), freq="D")
+    grid = pd.MultiIndex.from_product([df.building_id.unique(), dates],
+                                      names=["building_id", "date"])
+    counts = counts.reindex(grid, fill_value=0)
+    keys = ["building_id", "timestamp"]
+    batches = [predictions.drop(columns="actual")]
+    for name, origin in counts[counts < 24].index:
+        prior = raw[(raw.building_id == name) & (raw.timestamp < origin)]
+        batches.append(forecast_day(prior, origin))
+    complete = pd.concat(batches).drop_duplicates(keys).sort_values(keys)
+    sizes = complete.groupby(["building_id", complete.timestamp.dt.normalize()]).size()
+    if len(sizes) != len(grid) or not sizes.eq(24).all():
+        raise ValueError("Grille horaire incompl?te")
+    complete.to_parquet(config.MODELS_DIR / "forecast_daily.parquet", index=False)
+    print(f"{len(sizes)} journees batiment, {len(complete)} previsions")
     building, day = counts[counts == 24].index[0]
     history = raw[(raw.building_id == building) & (raw.timestamp < day)]
     forecast = forecast_day(history, day)
