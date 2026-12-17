@@ -16,6 +16,7 @@ TASK = "regression"
 MAIN_METRIC = "mae"
 SPLIT = "chronologique"
 TEST_SIZE = 0.2
+VALIDATION_SIZE = 0.15
 SEED = 42
 MODELS_DIR = ROOT / "models"
 BDG2_BASE_URL = "https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master"

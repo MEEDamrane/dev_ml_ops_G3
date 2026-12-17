@@ -21,7 +21,15 @@ def load_data(path=None) -> pd.DataFrame:
 
 def feature_columns(df: pd.DataFrame) -> list:
     if config.FEATURES is not None:
-        return [column for column in config.FEATURES if column in df.columns]
+        extra = {
+            "last_known", "precipDepth1HR", "cloudCoverage", "hour", "day", "day_of_week", "month", "quarter", "season", "is_weekend",
+            "hour_sin", "hour_cos", "day_of_week_sin", "day_of_week_cos",
+            "month_sin", "month_cos", "lag_1", "lag_24", "lag_48", "lag_168",
+            "rolling_mean_24", "rolling_mean_168", "rolling_std_24",
+            "rolling_min_24", "rolling_max_24",
+        }
+        allowed = set(config.FEATURES) | extra
+        return [column for column in df.columns if column in allowed]
     return [c for c in df.columns if c not in {config.TARGET, config.TIME_COLUMN}]
 
 def split(df: pd.DataFrame):
@@ -43,3 +51,31 @@ def split(df: pd.DataFrame):
         raise ValueError("TEST_SIZE doit laisser au moins une ligne dans chaque ensemble.")
     train_index, test_index = ordered[:-n_test], ordered[-n_test:]
     return X.loc[train_index], X.loc[test_index], y.loc[train_index], y.loc[test_index]
+
+
+def temporal_three_way_split(df: pd.DataFrame):
+    """Retourne train 70 %, validation 15 % et test 15 % sans chevauchement."""
+    if config.TIME_COLUMN not in df:
+        raise ValueError("TIME_COLUMN doit exister pour le decoupage chronologique.")
+    dates = pd.to_datetime(df[config.TIME_COLUMN], errors="coerce")
+    if dates.isna().any():
+        raise ValueError(f"La colonne '{config.TIME_COLUMN}' contient des dates invalides.")
+    ordered = df.assign(_timestamp=dates).sort_values(
+        "_timestamp", kind="stable"
+    ).drop(columns="_timestamp")
+    days = dates.dt.normalize()
+    unique = days.sort_values().unique()
+    n = len(unique)
+    if n < 4:
+        raise ValueError("Au moins quatre jours sont requis.")
+    a, b = unique[int(n * (1 - 2 * config.VALIDATION_SIZE))], unique[int(n * (1 - config.VALIDATION_SIZE))]
+    day = days.loc[ordered.index]
+    train = ordered[day < a]
+    validation = ordered[(day >= a) & (day < b)]
+    test = ordered[day >= b]
+
+    columns = feature_columns(ordered)
+    return (
+        train[columns], validation[columns], test[columns],
+        train[config.TARGET], validation[config.TARGET], test[config.TARGET],
+    )
