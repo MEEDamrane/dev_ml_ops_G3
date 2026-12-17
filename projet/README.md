@@ -1,39 +1,45 @@
-# Projet à compléter : entraîner et comparer des modèles
+# EnergyFlow AI - Data Engineering
 
-Vous écrivez vous-mêmes le chargement des données, le découpage entraînement / test, les modèles à comparer et leur évaluation. La structure du projet et les tests sont fournis : **les tests disent ce qui est attendu**, et vous avez fini quand ils passent tous.
+Ce lot realise les sprints 1 et 2: acquisition, ingestion, nettoyage et validation des donnees energetiques BDG2. Il produit un Parquet exploitable par le lot Machine Learning et un rapport JSON calcule pendant l'execution.
 
-## 1. Installer (une fois)
+## Installation Windows 11 / Python 3.12
 
-```
+```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1          # Windows ; macOS/Linux : source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m pytest                    # au départ : 7 failed, 1 passed (c'est normal)
 ```
 
-## 2. Régler config.py
+## Pipeline
 
-Votre fichier CSV dans `data/`, puis dans `monprojet/config.py` : `DATA_PATH`, `TARGET`, `TASK`, `MAIN_METRIC` (celle de votre section 5), `SPLIT` et `TIME_COLUMN` pour une série temporelle, `TEXT_COLUMN` pour du texte libre. Pas encore de données ? Gardez l'exemple `data/exemple_pannes.csv`.
+```powershell
+python scripts/download_data.py
+python scripts/prepare_data.py
+python -m pytest -v
+```
 
-## 3. Écrire le code, fonction par fonction
+Le telechargement officiel represente environ 195 Mo. Les fichiers sont places dans `data/raw/` et ignores par Git. La preparation choisit par defaut les 10 premiers identifiants du fichier d'electricite, de maniere deterministe. Pour choisir un autre perimetre dans PowerShell:
 
-| Ordre | Fichier | Fonction | Tests qui passent ensuite |
-|---|---|---|---|
-| 1 | `monprojet/data.py` | `load_data()`, `split()` | 3 passed |
-| 2 | `monprojet/models.py` | `candidates()` : la baseline d'abord, puis au moins trois modèles | 5 passed |
-| 3 | `monprojet/train.py` | `evaluate()`, puis `main()` | 8 passed |
+```powershell
+$env:BDG2_BUILDING_LIMIT = "25"
+# ou une liste exacte:
+$env:BDG2_BUILDINGS = "Bear_education_Aldo,Bear_education_Bert"
+python scripts/prepare_data.py
+```
 
-Chaque fonction contient un commentaire `TODO` qui dit ce qu'elle doit faire et quelles fonctions de pandas ou scikit-learn utiliser. `feature_columns()` et `build_preprocessing()` sont fournies.
+## Sorties
 
-Après chaque fonction : `python -m pytest`. Une fois tout écrit : `python -m monprojet.train` affiche le tableau de comparaison.
+- `data/raw/`: fichiers officiels non modifies.
+- `data/interim/electricity_harmonized.parquet`: mesures au format long.
+- `data/processed/energy_hourly.parquet`: mesures, metadonnees et meteo validees.
+- `data/processed/quality_report.json`: volumes, lacunes, anomalies, periode, batiments, jointures et duree.
 
-## 4. Choisir
+La cible est `meter_reading`. Le rapport de conception demande une consommation horaire en kWh; l'unite doit rester controlee par site avant toute comparaison inter-batiments. Les horodatages BDG2 sont en heure locale.
 
-Remplissez `docs/choix-modele.md` : les résultats sur le jeu de test, le modèle retenu, l'écart avec la baseline, le critère d'acceptation atteint ou non.
+## Acquisition manuelle de secours
 
-## Ce que produit l'entraînement
+Si GitHub LFS est indisponible, telecharger la version BDG2 v1.0 (DOI `10.5281/zenodo.3887306`) et placer exactement `electricity_cleaned.csv`, `metadata.csv` et `weather.csv` dans `data/raw/`.
 
-| Fichier | Contenu |
-|---|---|
-| `models/model.joblib` | Le meilleur modèle selon la métrique principale |
-| `models/metrics.json` | `main_metric`, `best`, et les scores de tous les modèles |
+## Documentation
+
+Consulter `docs/audit.md`, `docs/data_dictionary.md`, `docs/data_contract.md` et `docs/sprint-status.md`. Les modules de modelisation existants sont conserves; leur execution exige d'abord le Parquet prepare.
