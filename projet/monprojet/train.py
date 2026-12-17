@@ -129,12 +129,16 @@ def main():
                    quantile_test=interval, training_seconds=training, inference_seconds=latency)
     save("metrics", metrics)
     memory = psutil.Process().memory_info()
+    peak_bytes = getattr(memory, "peak_wset", None)
+    if platform.system() == "Linux":
+        import resource
+        peak_bytes = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
     save("model_metadata", dict(seed=config.SEED, python=platform.python_version(),
          data=config.DATA_PATH.name, sha256=hashlib.sha256(config.DATA_PATH.read_bytes()).hexdigest(),
          split=[dict(rows=len(part), start=frame.loc[part.index, "timestamp"].min(),
                      end=frame.loc[part.index, "timestamp"].max()) for part in (X, V, T)],
          tuning=tuned, best=best, seconds=perf_counter()-start,
-         peak_working_set_mb=getattr(memory, "peak_wset", 0)/1e6))
+         peak_working_set_mb=peak_bytes / 1e6 if peak_bytes else None))
     print(best, metrics["test"], paired, interval)
 
 

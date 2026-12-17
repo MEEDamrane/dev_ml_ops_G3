@@ -1,0 +1,24 @@
+name: energyflow
+services:
+  ml:
+    build: .
+    image: energyflow-ml:py312
+    volumes:
+      - ./data:/app/data:ro
+      - ./docker-output/models:/app/models
+      - ./docker-output/artifacts:/app/artifacts
+    command:
+      - sh
+      - -ec
+      - |
+        python -m monprojet.features
+        python scripts/run_eda.py
+        cp notebooks/01_energy_eda.ipynb artifacts/
+        python -m monprojet.train
+        python -m monprojet.evaluate
+  prepare:
+    image: energyflow-ml:py312
+    profiles: [data]
+    volumes:
+      - ./data:/app/data
+    command: ["sh", "-ec", "python scripts/download_data.py && python scripts/prepare_data.py"]
