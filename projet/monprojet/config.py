@@ -1,22 +1,25 @@
-"""Configuration du projet : c'est le seul fichier à adapter à votre sujet."""
+"""Configuration centralisee du lot Data Engineering EnergyFlow AI."""
 from pathlib import Path
+import os
 
 ROOT = Path(__file__).resolve().parent.parent
-
-# --- Vos données -------------------------------------------------------------
-DATA_PATH = ROOT / "data" / "cantine_repas.csv"
-TARGET = "repas_servis"  # la colonne à prédire
-FEATURES = None              # None = toutes les colonnes sauf la cible ; sinon une liste de noms
-TEXT_COLUMN = None           # le nom d'une colonne de texte libre (réclamations…), sinon None
-
-# --- Type de problème --------------------------------------------------------
-TASK = "regression"  # on prédit un nombre
-MAIN_METRIC = "mae"  # erreur moyenne, en repas
-
-# --- Découpage entraînement / test -------------------------------------------
-SPLIT = "chronologique"  # les jours les plus récents en test
-TIME_COLUMN = "date"  # la colonne qui donne l'ordre
-TEST_SIZE = 0.2              # part des données gardée pour le test
-SEED = 42                    # graine : mêmes résultats à chaque lancement
-
+RAW_DATA_DIR = ROOT / "data" / "raw"
+INTERIM_DATA_DIR = ROOT / "data" / "interim"
+PROCESSED_DATA_DIR = ROOT / "data" / "processed"
+DATA_PATH = PROCESSED_DATA_DIR / "energy_hourly.parquet"
+TARGET = "meter_reading"
+TIME_COLUMN = "timestamp"
+BUILDING_COLUMN = "building_id"
+FEATURES = ["building_id", "site_id", "air_temperature", "dew_temperature", "sea_level_pressure", "wind_direction", "wind_speed", "primaryspaceusage", "sqm", "yearbuilt", "numberoffloors"]
+TEXT_COLUMN = None
+TASK = "regression"
+MAIN_METRIC = "mae"
+SPLIT = "chronologique"
+TEST_SIZE = 0.2
+SEED = 42
 MODELS_DIR = ROOT / "models"
+BDG2_BASE_URL = "https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master"
+BDG2_FILES = {"electricity_cleaned.csv": "data/meters/cleaned/electricity_cleaned.csv", "metadata.csv": "data/metadata/metadata.csv", "weather.csv": "data/weather/weather.csv"}
+DEFAULT_BUILDING_LIMIT = int(os.getenv("BDG2_BUILDING_LIMIT", "10"))
+SELECTED_BUILDINGS = tuple(filter(None, os.getenv("BDG2_BUILDINGS", "").split(",")))
+CSV_CHUNK_SIZE = int(os.getenv("BDG2_CHUNK_SIZE", "2000"))
