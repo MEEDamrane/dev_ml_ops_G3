@@ -36,6 +36,12 @@ La recherche aléatoire teste trois combinaisons par famille sur 10 000 lignes d
 - **Couverture de 80,28 %** dans la plage exigée de 75 à 85 %. Largeur moyenne de 16,506 kWh. Croisements bruts sur 3,66 % des lignes, aucun après tri des trois sorties par ligne. Pertes pinball corrigées de 1,368, 2,695 et 1,356 aux quantiles 10, 50 et 90 %.
 - Les 1 050 journées bâtiment comportent chacune 24 prévisions, soit 25 200 sorties. Huit heures sans mesure réelle sont exclues des scores. Les 24 prévisions du premier jour complet ont été reproduites avec la fonction applicative. Voir le [profil des quantiles](../artifacts/figures/quantiles.png).
 
+## Vérification des scripts et des tests
+
+Les 27 tests automatisés ont réussi sous Python 3.12 dans Docker, sans échec ni test ignoré. Les 203 avertissements comprennent 168 signalements du retard hebdomadaire absent dans certains plis des données synthétiques et 35 avertissements liés aux noms des variables LightGBM. Les tests utilisent des données temporaires isolées.
+
+Une exécution séparée sur les fichiers BDG2 déjà téléchargés a reproduit la MAE de 5,344 kWh sur 25 192 mesures. Les 32 fichiers Python du conteneur et du projet avaient les mêmes empreintes SHA-256. Le gain saisonnier et la couverture ont aussi été recalculés à partir des observations et des prévisions sauvegardées.
+
 ## Limites
 
 La MAE atteint 11,51 kWh au-dessus du 95e percentile global du train contre 4,91 ailleurs. Ce seuil favorise les grands consommateurs. À midi la MAE atteint 6,68. Teofila présente la MAE la plus élevée (12,73), avec une sous-estimation de 144,48 le 10 décembre 2017 à 7 h. Les classes de température de la veille affichent des MAE de 5,12 à 5,60. Voir les [diagnostics](../artifacts/figures/errors.png).
