@@ -1,6 +1,6 @@
 ﻿# Compte rendu Â· TP4 : MaintAI devient un package Python
 
-**Groupe :** Ã  complÃ©ter  Â·  **Membres :** Ã  complÃ©ter  Â·  **Date :** 12 novembre 2026
+**Groupe :** g1  Â·  **Membres :** youssef maamou  Â·  **Date :** 12 novembre 2026
 
 > Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP4.
 > Collez les sorties du terminal entre les lignes ``` (trois accents graves).
