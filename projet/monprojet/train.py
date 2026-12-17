@@ -1,149 +1,135 @@
-"""Entraîne chaque modèle candidat, l'évalue sur le jeu de test et les compare.
-
-Usage, depuis la racine du projet : python -m monprojet.train
-"""
+"""Prévision directe des 24 heures du jour suivant."""
+import hashlib
 import json
-import sys
-from pathlib import Path
+import platform
+from time import perf_counter
 
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.impute import SimpleImputer
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    mean_absolute_error,
-    mean_squared_error,
-    precision_score,
-    r2_score,
-    recall_score,
-)
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+import psutil
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.pipeline import Pipeline
 
-if __package__:
-    from . import config
-    from .data import load_data, split
-    from .models import candidates
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from monprojet import config
-    from monprojet.data import load_data, split
-    from monprojet.models import candidates
+from monprojet import config
+from monprojet.baselines import references, paired_errors
+from monprojet.data import load_data, temporal_three_way_split
+from monprojet.evaluate import interval_metrics, pinball_loss
+from monprojet.features import build_features
+from monprojet.models import candidates, quantile_candidates
+from monprojet.optimization import PARAM_GRIDS, randomized_search, folds
+from monprojet.preprocessing import build_preprocessing
 
-HIGHER_IS_BETTER = {"accuracy": True, "recall": True, "precision": True, "f1": True,
-                    "mae": False, "rmse": False, "r2": True}
+HIGHER_IS_BETTER = {"mae": False, "rmse": False, "r2": True, "wape": False}
 
 
-def build_preprocessing(X: pd.DataFrame) -> ColumnTransformer:
-    """Prépare les colonnes : nombres mis à l'échelle, catégories encodées, texte vectorisé. (Fournie.)"""
-    text = [config.TEXT_COLUMN] if config.TEXT_COLUMN else []
-    numeric = [c for c in X.columns if c not in text and pd.api.types.is_numeric_dtype(X[c])]
-    categorical = [c for c in X.columns if c not in text and c not in numeric]
-    steps = []
-    if numeric:
-        steps.append(("nombres", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric))
-    if categorical:
-        steps.append(("categories", make_pipeline(SimpleImputer(strategy="most_frequent"),
-                                                  OneHotEncoder(handle_unknown="ignore")), categorical))
-    if text:
-        steps.append(("texte", TfidfVectorizer(), config.TEXT_COLUMN))
-    return ColumnTransformer(steps, sparse_threshold=0)
+def scores(y, pred):
+    total = np.abs(y).sum()
+    return dict(mae=mean_absolute_error(y, pred), rmse=root_mean_squared_error(y, pred),
+                r2=r2_score(y, pred), wape=float(np.abs(y-pred).sum()/total) if total else None)
 
 
-def evaluate(model, X_test, y_test) -> dict:
-    """Prédit sur le jeu de test et renvoie un dictionnaire {nom de la métrique: valeur}.
-
-    Attendu :
-    - classification : "accuracy", "recall", "precision", "f1"
-      (average="binary" s'il y a deux classes, "macro" sinon ; zero_division=0) ;
-    - régression : "mae", "rmse", "r2" ;
-    - des float, arrondis à 3 décimales.
-
-    Pistes : model.predict(X_test) ; les fonctions importées en haut du fichier ; np.sqrt.
-    """
-    predictions = model.predict(X_test)
-
-    if config.TASK == "classification":
-        average = "binary" if pd.Series(y_test).nunique() == 2 else "macro"
-        scores = {
-            "accuracy": accuracy_score(y_test, predictions),
-            "recall": recall_score(
-                y_test, predictions, average=average, zero_division=0
-            ),
-            "precision": precision_score(
-                y_test, predictions, average=average, zero_division=0
-            ),
-            "f1": f1_score(
-                y_test, predictions, average=average, zero_division=0
-            ),
-        }
-    elif config.TASK == "regression":
-        scores = {
-            "mae": mean_absolute_error(y_test, predictions),
-            "rmse": np.sqrt(mean_squared_error(y_test, predictions)),
-            "r2": r2_score(y_test, predictions),
-        }
-    else:
-        raise ValueError(
-            f"TASK inconnu : {config.TASK!r}; "
-            "utilisez 'classification' ou 'regression'."
-        )
-
-    return {name: round(float(value), 3) for name, value in scores.items()}
+def evaluate(model, X_test, y_test):
+    return scores(y_test, model.predict(X_test))
 
 
-def main() -> None:
-    """Entraîne chaque candidat, l'évalue, compare, et sauvegarde.
+def intervals(models, X, y):
+    raw = np.column_stack([m.predict(X) for m in models.values()])
+    ordered = np.sort(raw, axis=1)
+    stats = interval_metrics(y, ordered[:, 0], ordered[:, 2])
+    stats["raw_crossing_rate"] = float((np.diff(raw, axis=1) < 0).any(axis=1).mean())
+    stats["pinball"] = {str(q): pinball_loss(y, p, q) for q, p in zip(models, ordered.T)}
+    return ordered, stats
 
-    Plan :
-    1. charger les données (load_data) et les découper (split) ;
-    2. pour chaque (nom, estimateur) de candidates() :
-       model = Pipeline([("preparation", build_preprocessing(X_train)), ("modele", estimateur)]),
-       l'entraîner sur X_train, y_train, puis l'évaluer avec evaluate() ;
-    3. afficher un tableau de comparaison (pd.DataFrame(resultats).T), trié selon config.MAIN_METRIC ;
-    4. trouver le meilleur modèle selon config.MAIN_METRIC (HIGHER_IS_BETTER dit dans quel sens) ;
-    5. créer config.MODELS_DIR, y sauvegarder le meilleur modèle (joblib.dump) dans model.joblib,
-       et écrire metrics.json : {"main_metric": ..., "best": nom du meilleur, "results": {nom: scores}}.
-    """
-    X_train, X_test, y_train, y_test = split(load_data())
 
-    results = {}
-    trained_models = {}
+def main():
+    start = perf_counter()
+    out = config.MODELS_DIR
+    out.mkdir(exist_ok=True, parents=True)
+    raw = load_data()
+    # Freeze cutoffs before constructing any history.
+    partitions = temporal_three_way_split(raw)
+    frame = build_features(raw, daily=True)
+    X, V, T, y, v, t = temporal_three_way_split(frame)
+    for before, after in zip(partitions[:3], (X, V, T)):
+        assert len(before) == len(after)
+    days = frame.loc[X.index, "timestamp"].dt.normalize()
+    results, tuned, training, latency = {}, {}, {}, {}
+
+    def pipeline(estimator):
+        return Pipeline([("preparation", build_preprocessing(X)), ("modele", estimator)])
+
+    best = None
     for name, estimator in candidates().items():
-        print(f"Entraînement du modèle : {name}")
-        model = Pipeline([
-            ("preparation", build_preprocessing(X_train)),
-            ("modele", estimator),
-        ])
-        model.fit(X_train, y_train)
-        results[name] = evaluate(model, X_test, y_test)
-        trained_models[name] = model
-        print(f"Modèle '{name}' entraîné avec succès.")
+        print(name, flush=True)
+        model = pipeline(estimator)
+        tick = perf_counter()
+        if name in PARAM_GRIDS:
+            sample = X.sample(min(len(X), 10000), random_state=config.SEED)
+            cv = list(folds(days.loc[sample.index]))
+            search = randomized_search(model, PARAM_GRIDS[name], sample, y.loc[sample.index], cv)
+            tuned[name] = dict(params=search.best_params_, cv_mae=-search.best_score_,
+                               std=search.cv_results_["std_test_score"][search.best_index_])
+            model.set_params(**search.best_params_)
+        model.fit(X, y)
+        training[name] = perf_counter() - tick
+        tick = perf_counter()
+        pred = model.predict(V)
+        latency[name] = perf_counter() - tick
+        results[name] = scores(v, pred)
+        if best is None or results[name]["mae"] < results[best]["mae"]:
+            best, winner = name, model
+    for name, pred in references(V).items():
+        valid = pred.notna()
+        if valid.any():
+            results[name] = dict(scores(v[valid], pred[valid]), rows=int(valid.sum()))
+    table = pd.DataFrame(results).T
+    table["train_seconds"] = pd.Series(training)
+    table["inference_seconds"] = pd.Series(latency)
+    table.to_csv(out / "comparison.csv")
+    print(table, flush=True)
 
-    ascending = not HIGHER_IS_BETTER[config.MAIN_METRIC]
-    comparison = pd.DataFrame(results).T.sort_values(
-        config.MAIN_METRIC, ascending=ascending
-    )
-    print(comparison)
+    quantiles = {}
+    for q, estimator in quantile_candidates().items():
+        tick = perf_counter()
+        quantiles[q] = pipeline(estimator).fit(X, y)
+        training[str(q)] = perf_counter() - tick
+    _, validation = intervals(quantiles, V, v.to_numpy())
+    tick = perf_counter()
+    point = winner.predict(T)
+    latency["test"] = perf_counter() - tick
+    ordered, interval = intervals(quantiles, T, t.to_numpy())
+    paired = paired_errors(T, t, point)
+    predictions = frame.loc[T.index, ["timestamp", "building_id"]].copy()
+    predictions["actual"] = t
+    predictions["prediction"] = point
+    predictions[["q10", "q50", "q90"]] = ordered
+    predictions.to_parquet(out / "predictions_test.parquet", index=False)
+    joblib.dump(winner, out / "model.joblib")
+    joblib.dump(quantiles, out / "quantiles.joblib")
 
-    best_name = comparison.index[0]
-    config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump(trained_models[best_name], config.MODELS_DIR / "model.joblib")
-    with (config.MODELS_DIR / "metrics.json").open("w", encoding="utf-8") as file:
-        json.dump(
-            {
-                "main_metric": config.MAIN_METRIC,
-                "best": best_name,
-                "results": results,
-            },
-            file,
-            ensure_ascii=False,
-            indent=2,
-        )
+    def save(name, obj):
+        (out / (name + ".json")).write_text(json.dumps(obj, indent=2, allow_nan=False,
+                                                    default=str), encoding="utf8")
+
+    params = winner[-1].get_params()
+    save("best_params", {k: val for k, val in params.items()
+                         if not isinstance(val, float) or np.isfinite(val)})
+    save("feature_schema", dict(features=list(X), dtypes=X.dtypes.astype(str).to_dict(),
+                                target=config.TARGET, horizon_hours=24, frequency="hourly",
+                                output=["prediction", "q10", "q50", "q90"]))
+    metrics = dict(main_metric="mae", best=best, results=results, validation=results,
+                   test=scores(t, point), paired=paired, quantile_validation=validation,
+                   quantile_test=interval, training_seconds=training, inference_seconds=latency)
+    save("metrics", metrics)
+    memory = psutil.Process().memory_info()
+    save("model_metadata", dict(seed=config.SEED, python=platform.python_version(),
+         data=config.DATA_PATH.name, sha256=hashlib.sha256(config.DATA_PATH.read_bytes()).hexdigest(),
+         split=[dict(rows=len(part), start=frame.loc[part.index, "timestamp"].min(),
+                     end=frame.loc[part.index, "timestamp"].max()) for part in (X, V, T)],
+         tuning=tuned, best=best, seconds=perf_counter()-start,
+         peak_working_set_mb=getattr(memory, "peak_wset", 0)/1e6))
+    print(best, metrics["test"], paired, interval)
 
 
 if __name__ == "__main__":
