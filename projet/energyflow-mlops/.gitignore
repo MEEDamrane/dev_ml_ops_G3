@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+**/data/*.csv
+!projet/data/*.csv
+models/
+.env
+.codex/
