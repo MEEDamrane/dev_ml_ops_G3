@@ -19,6 +19,7 @@ from monprojet import config
 
 BUNDLE_FILES = ("model.joblib", "quantiles.joblib", "metrics.json", "best_params.json",
                 "feature_schema.json", "model_metadata.json", "comparison.csv")
+REAL_DATA, OTHER_DATA = "BDG2", "non-BDG2"
 PACKAGES = ("mlflow", "numpy", "pandas", "scikit-learn", "xgboost", "lightgbm", "joblib", "pyarrow", "dvc")
 
 
@@ -71,6 +72,14 @@ def read_json(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def data_origin() -> str:
+    """BDG2 seulement si les sources du pipeline ont les empreintes officielles."""
+    report = config.ROOT / "reports" / "raw_validation.json"
+    if config.DATA_PATH != config.PROCESSED_DATA_DIR / "energy_hourly.parquet" or not report.exists():
+        return OTHER_DATA
+    return read_json(report).get("data_origin", OTHER_DATA)
+
+
 def log_training(sample: pd.DataFrame, models_dir: Path | None = None) -> str:
     """Cree un run parent (modele retenu) et un run enfant par modele entraine."""
     from monprojet.models import candidates, quantile_candidates
@@ -91,7 +100,7 @@ def log_training(sample: pd.DataFrame, models_dir: Path | None = None) -> str:
         context.update({f"{part}_{key}": value for key, value in values.items()})
 
     with mlflow.start_run(experiment_id=experiment, run_name=f"training-{best}") as parent:
-        mlflow.set_tags({**git_info(), "data_sha256": meta["sha256"], "model_name": best,
+        mlflow.set_tags({**git_info(), "data_sha256": meta["sha256"], "data_origin": data_origin(), "model_name": best,
                          "algorithm": type(model[-1]).__name__})
         mlflow.log_params(context)
         mlflow.log_params({f"best__{k}": v for k, v in read_json(out / "best_params.json").items()})

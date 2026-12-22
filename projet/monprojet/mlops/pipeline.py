@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 
 import joblib
@@ -43,9 +44,13 @@ def validate_raw() -> None:
         report[filename] = {"rows": len(frame), "columns": len(frame.columns),
                             "duplicate_rows": int(frame.duplicated().sum()),
                             "missing_cells": int(frame.isna().sum().sum())}
+        with path.open("rb") as handle:
+            report[filename]["sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
         if "timestamp" in frame:
             report[filename]["invalid_timestamps"] = int(
                 pd.to_datetime(frame.timestamp, errors="coerce").isna().sum())
+    official = all(report[name]["sha256"] == value for name, value in config.BDG2_SHA256.items())
+    report["data_origin"] = tracking.REAL_DATA if official else tracking.OTHER_DATA
     write_report("raw_validation.json", report)
 
 
@@ -58,9 +63,17 @@ def training_sample() -> pd.DataFrame:
     return temporal_three_way_split(build_features(load_data(), daily=True))[0].head(100)
 
 
+def check_features() -> None:
+    """train.py recalcule les variables : garantit qu'elles sont celles de features.parquet."""
+    saved = pd.read_parquet(config.PROCESSED_DATA_DIR / FEATURES_PATH)
+    current = build_features(load_data(), daily=True).reset_index(drop=True)
+    pd.testing.assert_frame_equal(saved, current)
+
+
 def train() -> None:
     from monprojet.train import main
     tracking.experiment_id()  # echoue tot si le serveur MLflow est arrete
+    check_features()
     main()
     tracking.log_training(training_sample())
 

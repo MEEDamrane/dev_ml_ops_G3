@@ -1,4 +1,5 @@
 """Verifie params.yaml, les sources et les artefacts ; code retour 1 si incomplet."""
+import argparse
 import sys
 from pathlib import Path
 
@@ -36,9 +37,26 @@ def missing_outputs(root: Path) -> list:
     return [path for path in paths if not (root / path).exists()]
 
 
-def main() -> int:
+def registry_errors() -> list:
+    """DVC ne voit pas le registre MLflow : verifie que le run et la version du depot y existent."""
+    from mlflow.exceptions import MlflowException
+    from monprojet.mlops import registry, tracking
+    try:
+        run_id = tracking.read_json(config.MODELS_DIR / "mlflow_run.json")["run_id"]
+        found = [v for v in registry.list_versions() if v.run_id == run_id]
+        tracking.client().get_run(run_id)
+    except (OSError, MlflowException) as error:
+        return [f"registre MLflow : {error} ; relancer dvc repro --force train"]
+    return [] if found else ["registre MLflow : version absente ; relancer dvc repro --force register"]
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", action="store_true", help="controle aussi le registre MLflow")
+    args = parser.parse_args(argv)
     errors = validate_params(config.PARAMS)
     errors += [f"absent : {path}" for path in missing_outputs(config.ROOT)]
+    errors += registry_errors() if args.registry else []
     print("\n".join(errors) if errors else "Pipeline complet.")
     return int(bool(errors))
 
