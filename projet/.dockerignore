@@ -11,3 +11,8 @@
 !notebooks/01_energy_eda.ipynb
 **/__pycache__/
 **/*.pyc
+!params.yaml
+!dvc.yaml
+!docs/
+!docs/model_card.md
+!scripts/*.ps1
