@@ -14,8 +14,8 @@ def rollback(version: str | int) -> dict:
     champion = registry.alias_version(registry.CHAMPION)
     tracking.client().set_registered_model_alias(
         tracking.model_name(), registry.CHAMPION, target.version)
-    decision = {"action": "rollback", "previous_champion": champion.version if champion else None,
-                "new_champion": target.version}
+    decision = {"action": "rollback", "previous_champion": int(champion.version) if champion else None,
+                "new_champion": int(target.version)}
     registry.journal(decision)
     return decision
 

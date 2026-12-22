@@ -135,7 +135,7 @@ def register() -> None:
     version = registry.register(run_id)
     checks = validation.check_candidate(version)
     write_report("decision.json", {
-        "model": tracking.model_name(), "version": version.version, "run_id": run_id,
+        "model": tracking.model_name(), "version": int(version.version), "run_id": run_id,
         "alias": registry.CANDIDATE, "checks": checks, "eligible": all(checks.values()),
         "note": "La promotion (avec tests) reste manuelle : python -m monprojet.mlops.promotion"})
 

@@ -65,7 +65,7 @@ def compare(versions: list | None = None) -> pd.DataFrame:
     rows = []
     for item in versions or list_versions():
         metrics = run_metrics(item)
-        rows.append({"version": item.version, "aliases": ",".join(item.aliases),
+        rows.append({"version": int(item.version), "aliases": ",".join(item.aliases),
                      "algorithm": item.tags.get("algorithm"),
                      "origin": item.tags.get("data_origin"), "data": item.tags.get("data_sha256", "")[:12],
                      **{k: metrics.get(k) for k in ("val_mae", "test_mae", "test_coverage")}})
@@ -153,7 +153,8 @@ def load_model(version: str | int | None = None, cache_dir: Path | None = None) 
         (directory / "download_complete").write_text("ok", encoding="utf-8")
     model = mlflow.sklearn.load_model(f"models:/{tracking.model_name()}/{item.version}")
     schema = tracking.read_json(directory / "feature_schema.json")
-    return ApprovedModel(item.version, model, directory, schema, schema["output"], run_metrics(item))
+    # Le serveur HTTP renvoie une chaine, SQLite un entier.
+    return ApprovedModel(int(item.version), model, directory, schema, schema["output"], run_metrics(item))
 
 
 def journal(event: dict) -> None:

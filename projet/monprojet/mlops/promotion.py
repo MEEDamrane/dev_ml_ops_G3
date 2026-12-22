@@ -24,8 +24,8 @@ def promote(version: str | int | None = None, test_runner=run_tests) -> dict:
     checks["same_code_as_training"] = item.tags.get("code_sha256") == tracking.code_hash()
     checks["tests_passed"] = bool(test_runner())
     accepted = all(checks.values())
-    decision = {"action": "promotion", "candidate": item.version,
-                "previous_champion": champion.version if champion else None,
+    decision = {"action": "promotion", "candidate": int(item.version),
+                "previous_champion": int(champion.version) if champion else None,
                 "accepted": accepted, "checks": checks}
     api, name = tracking.client(), tracking.model_name()
     if accepted:
