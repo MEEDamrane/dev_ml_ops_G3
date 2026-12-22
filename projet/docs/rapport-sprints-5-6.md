@@ -1,48 +1,48 @@
-# Rapport final - Sprints 5 et 6 (22 decembre 2026)
+# Rapport final · Sprints 5 et 6 (22 décembre 2026)
 
-Environnement de verification : Linux, Python 3.12.3, MLflow 3.19.0, DVC 3.67.1.
-**Aucune experience sur BDG2** : `media.githubusercontent.com` etait inaccessible.
+Le pipeline DVC a été exécuté sur les données BDG2 officielles et un champion réel est enregistré
+dans MLflow. **Reste à faire : la validation des scripts PowerShell sous Windows 11.**
 
-## Etat du registre reel
+## Résultats réels
 
-| Element | Valeur |
+| Élément | Valeur |
 |---|---|
-| Experiences, versions, candidate, champion | aucun |
-| Metriques reelles MLflow | aucune |
-| Metriques BDG2 existantes (personne 2, `choix-modele.md`, non reproduites ici) | MAE test 5,344 kWh ; gain 15,07 % ; couverture 80,28 % |
+| Données | BDG2, 3 fichiers aux empreintes officielles, 10 bâtiments, 140 754 observations |
+| Expérience | `EnergyFlow-AI`, 2 runs parents et 24 runs enfants |
+| Champion | `EnergyFlow-Forecaster` version 2, forêt aléatoire et trois quantiles LightGBM |
+| MAE test | 5,344 kWh (historique : 5,344) |
+| Gain test | 15,07 % (historique : 15,07 %) |
+| Couverture test | 80,28 % (historique : 80,28 %) |
+| Validation | MAE 4,944 kWh, gain 22,55 %, couverture 76,22 % |
 
-## Verifications executees
+Détails : [évaluation](rapport-evaluation.md) et [tests](rapport-tests.md).
 
-| Verification | Resultat |
+## Travaux effectués
+
+- Bundle initial vérifié et intégré en avance rapide sur `178db7a` (`feature/machine-learning`).
+  Aucun commit réécrit, aucun conflit. La fusion simulée avec `main` (`3ffe249`) ne présente
+  pas de conflit.
+- Téléchargement : contrôle SHA-256, message d'erreur explicite, procédure manuelle.
+- `dvc.yaml` : dépendances et paramètres MLflow complétés ; `dvc.lock` versionné.
+- `features.parquet` : égalité avec les variables d'entraînement vérifiée à chaque exécution.
+- MLflow : tag `data_origin`, numéro de version entier à travers HTTP, contrôle du registre.
+- Contrat de la personne 4 : entrées contrôlées et exemple exécutable.
+- `params.yaml` et les seuils d'acceptation sont inchangés, comme les algorithmes de la personne 2.
+
+## Critères d'acceptation
+
+| Critère | État |
 |---|---|
-| Tests avant modification | 27/27 |
-| Tests apres modification | 44/44 |
-| `dvc dag` sur le depot | reussi |
-| `dvc repro` sur le depot | echec a `ingest` (resolution DNS) |
-| `dvc repro`, copie temporaire synthetique | 7 stages reussis |
-| Serveur HTTP : interface, redemarrage | HTTP 200, champion et 26 runs conserves |
-| Promotion puis rollback 2 -> 1 (synthetique) | reussis |
-| `push` / `pull` sur remote temporaire | reussis |
+| Serveur, expériences, métriques, artefacts, registre | validés sur BDG2 |
+| Promotion | validée sur BDG2 |
+| Rollback | validé sur registre de test isolé |
+| Pipeline, `dvc.lock`, reproductibilité, push et pull | validés sur BDG2 |
+| Scripts PowerShell sous Windows 11 | **à valider** (`scripts/verify_windows.ps1`, exécuté seulement avec PowerShell 7 sous Linux) |
 
-Pour la promotion synthetique, `coverage_min` a ete abaisse a 0,40 dans la copie temporaire
-seulement : avec 0,75, le candidat synthetique etait refuse (couverture test 0,53).
-Aucun seuil du depot n'a ete modifie.
+## Points ouverts
 
-## Criteres d'acceptation
-
-| Critere | Etat |
-|---|---|
-| Serveur, experiences, metriques, artefacts, registre, promotion, rollback | verifies sur synthetique ; a confirmer sur BDG2 |
-| DVC initialise, `dvc.yaml`, graphe | verifies |
-| Donnees versionnees, `dvc.lock` | a faire avec BDG2 |
-| Remote local Windows | script fourni, non execute |
-| Reproductibilite | MAE identiques (tolerance 1e-6) sur synthetique |
-
-## Anomalies et points ouverts
-
-- Le travail de la personne 2 n'est pas fusionne dans `main` : cette branche part de
-  `feature/machine-learning`, a fusionner d'abord.
-- Les scripts PowerShell, Windows et l'image Docker n'ont pas ete executes.
-- La couverture de **validation** reelle n'est pas publiee : la promotion peut etre refusee.
-- Le Python des experiences precedentes etait 3.12.10 sous Windows.
-- Le champion dependra d'un registre local : un registre partage reste a decider.
+- `feature/machine-learning` n'est pas fusionnée dans `main` : la fusionner avant `feature/mlops`.
+- Le registre MLflow est local : chaque poste importe l'archive ou reconstruit le champion. Un registre
+  partagé reste à décider en équipe.
+- L'image Docker n'a pas été reconstruite avec ces modifications.
+- Remarques sur les quantiles à transmettre à la personne 2 : voir l'évaluation.
