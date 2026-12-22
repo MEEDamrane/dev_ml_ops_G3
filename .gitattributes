@@ -5,3 +5,4 @@ projet/dvc.yaml text eol=lf
 projet/dvc.lock text eol=lf
 projet/params.yaml text eol=lf
 projet/reports/*.json text eol=lf
+projet/data/raw/electricity_cleaned.csv filter=lfs diff=lfs merge=lfs -text
