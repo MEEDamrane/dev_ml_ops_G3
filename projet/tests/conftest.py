@@ -18,7 +18,37 @@ def isolated_energy_dataset(tmp_path_factory):
     })
     frame["meter_reading"] = 30 + frame["sqm"] * 0.04 + frame["air_temperature"] * 2
     frame.to_parquet(path, index=False)
+    previous = config.MODELS_DIR
+    config.MODELS_DIR = path.parent / "models"
     original = config.DATA_PATH
     config.DATA_PATH = path
     yield
     config.DATA_PATH = original
+    config.MODELS_DIR = previous
+
+
+@pytest.fixture
+def mlflow_store(tmp_path, monkeypatch):
+    """Registre MLflow temporaire : le registre reel n'est jamais touche."""
+    import mlflow
+    previous = mlflow.get_tracking_uri()
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}")
+    monkeypatch.setenv("MLFLOW_ARTIFACT_ROOT", (tmp_path / "artifacts").as_uri())
+    monkeypatch.setenv("MLFLOW_EXPERIMENT_NAME", "tests")
+    monkeypatch.setenv("MLFLOW_MODEL_NAME", "Test-Forecaster")
+    yield tmp_path
+    mlflow.set_tracking_uri(previous)
+    mlflow.set_registry_uri(previous)
+
+
+@pytest.fixture(scope="session")
+def trained_dir(isolated_energy_dataset):
+    from monprojet.train import main
+    main()
+    return config.MODELS_DIR
+
+
+@pytest.fixture
+def logged_run(mlflow_store, trained_dir):
+    from monprojet.mlops import pipeline, tracking
+    return tracking.log_training(pipeline.training_sample(), trained_dir)

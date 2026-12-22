@@ -43,3 +43,41 @@ Si GitHub LFS est indisponible, telecharger la version BDG2 v1.0 (DOI `10.5281/z
 ## Documentation
 
 Consulter `docs/audit.md`, `docs/data_dictionary.md`, `docs/data_contract.md` et `docs/sprint-status.md`. Les modules de modelisation existants sont conserves; leur execution exige d'abord le Parquet prepare.
+
+## Docker · EnergyFlow ML
+
+Depuis `projet/`, démarrer Docker Desktop en mode conteneurs Linux. Docker Compose construit une image Python 3.12 pour CPU. La première construction nécessite Internet.
+
+```powershell
+docker compose build ml
+docker compose run --rm ml python -m pytest -q
+```
+
+Les tests utilisent des données temporaires. Si `data/processed/energy_hourly.parquet` manque, lancer la préparation existante. Cette commande télécharge BDG2 et régénère les fichiers préparés dans `data/`.
+
+```powershell
+docker compose run --rm prepare
+```
+
+Avec le Parquet présent, exécuter les variables temporelles, le notebook, l'entraînement et l'évaluation en une commande.
+
+```powershell
+docker compose run --rm ml
+```
+
+Le service `ml` lit `data/` en lecture seule. Les modèles et prédictions restent dans `docker-output/models/`. Le notebook exécuté, les figures et les rapports se trouvent dans `docker-output/artifacts/`. Une nouvelle exécution actualise ces sorties Docker. Les résultats Windows restent séparés.
+
+Pour relancer uniquement l'évaluation après entraînement, utiliser `docker compose run --rm ml python -m monprojet.evaluate`. Reconstruire l'image après une modification du code ou des dépendances. Aucun port réseau n'est à ouvrir.
+
+## MLOps (sprints 5 et 6)
+
+```powershell
+.\scripts\setup_dvc.ps1
+.\scripts\start_mlflow.ps1     # terminal separe
+dvc repro
+python -m monprojet.mlops.promotion
+```
+
+Voir [installation Windows](docs/installation-windows.md), [MLflow](docs/mlflow-guide.md),
+[DVC](docs/dvc-guide.md), [architecture](docs/mlops-architecture.md),
+[contrat de l'API](docs/contrat-personne-4.md) et [rapport des sprints](docs/rapport-sprints-5-6.md).

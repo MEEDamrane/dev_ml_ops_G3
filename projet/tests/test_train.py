@@ -23,6 +23,12 @@ def test_main_ecrit_les_resultats():
     main()
     metrics = json.loads((config.MODELS_DIR / "metrics.json").read_text(encoding="utf-8"))
     assert {"main_metric", "best", "results"} <= set(metrics), "metrics.json doit contenir main_metric, best et results"
+    from monprojet.predict import forecast_day
+    data = load_data()
+    day = data.timestamp.max().normalize()
+    result = forecast_day(data[(data.building_id == "B1") & (data.timestamp < day)], day)
+    assert len(result) == 24
+    assert (result.q10 <= result.q50).all() and (result.q50 <= result.q90).all()
     assert (config.MODELS_DIR / "model.joblib").exists(), "le meilleur modèle doit être sauvegardé dans model.joblib"
 
 

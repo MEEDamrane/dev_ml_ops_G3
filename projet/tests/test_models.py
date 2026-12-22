@@ -10,3 +10,8 @@ def test_la_baseline_est_le_premier_modele():
 
 def test_au_moins_trois_modeles_en_plus_de_la_baseline():
     assert len(candidates()) >= 4
+
+
+def test_all_required_regressors():
+    assert {"linear_regression", "ridge", "decision_tree", "random_forest",
+            "gradient_boosting", "lightgbm", "xgboost", "median"} <= candidates().keys()
