@@ -2,11 +2,13 @@
 import copy
 import json
 import sys
+import tempfile
+from pathlib import Path
 
 import pandas as pd
 import pytest
 import yaml
-from mlops_fixtures import isolated_project
+from mlops_fixtures import isolated_project, remove_tree
 
 from monprojet import config
 from scripts.validate_pipeline import missing_outputs, validate_params
@@ -26,8 +28,16 @@ def test_missing_outputs_detected(tmp_path):
     assert missing_outputs(tmp_path) == ["data.csv"]
 
 
-def test_dvc_pipeline_end_to_end(tmp_path):
-    project, run = isolated_project(tmp_path)
+@pytest.fixture
+def short_tmp():
+    """tmp_path est trop long pour le cache DVC sous Windows (limite de 260 caracteres)."""
+    path = Path(tempfile.mkdtemp(prefix="ef"))
+    yield path
+    remove_tree(path)
+
+
+def test_dvc_pipeline_end_to_end(short_tmp):
+    project, run = isolated_project(short_tmp)
     dvc = (sys.executable, "-m", "dvc")
     run(*dvc, "repro")
     assert missing_outputs(project) == []
@@ -61,12 +71,11 @@ def test_dvc_pipeline_end_to_end(tmp_path):
 
     # push puis pull sur un remote local temporaire
     run(*dvc, "checkout", "--force")
-    run(*dvc, "remote", "add", "-d", "--local", "test", str(tmp_path / "remote"))
+    run(*dvc, "remote", "add", "-d", "--local", "test", str(short_tmp / "remote"))
     run(*dvc, "push")
     model = project / "models/model.joblib"
     content = model.read_bytes()
     model.unlink()
-    import shutil
-    shutil.rmtree(project / ".dvc/cache")
+    remove_tree(project / ".dvc/cache")
     run(*dvc, "pull", "train")
     assert model.read_bytes() == content
