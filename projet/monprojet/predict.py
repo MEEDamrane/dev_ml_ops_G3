@@ -7,21 +7,23 @@ from monprojet import config
 from monprojet.features import build_features
 
 
-def inputs(frame):
-    schema = json.loads((config.MODELS_DIR / "feature_schema.json").read_text())
+def inputs(frame, models_dir=None):
+    directory = models_dir or config.MODELS_DIR
+    schema = json.loads((directory / "feature_schema.json").read_text())
     missing = set(schema["features"]) - set(frame)
     if missing or frame.empty or frame.building_id.isna().any():
         raise ValueError(f"Entrées manquantes ou vides: {missing}")
     return frame[schema["features"]]
 
 
-def predict(frame):
-    X = inputs(frame)
-    model = joblib.load(config.MODELS_DIR / "model.joblib")
+def predict(frame, models_dir=None):
+    directory = models_dir or config.MODELS_DIR
+    X = inputs(frame, directory)
+    model = joblib.load(directory / "model.joblib")
     return pd.Series(model.predict(X), index=X.index, name="prediction")
 
 
-def forecast_day(history, day):
+def forecast_day(history, day, models_dir=None):
     """Un bâtiment, dates locales, historique strictement antérieur à minuit."""
     day = pd.Timestamp(day)
     history = history.copy()
@@ -36,9 +38,9 @@ def forecast_day(history, day):
     future[config.TARGET] = np.nan
     frame = build_features(pd.concat([history, future]), daily=True).tail(24)
     output = frame[["timestamp", "building_id"]].copy()
-    output["prediction"] = predict(frame)
-    models = joblib.load(config.MODELS_DIR / "quantiles.joblib")
-    X = inputs(frame)
+    output["prediction"] = predict(frame, models_dir)
+    models = joblib.load((models_dir or config.MODELS_DIR) / "quantiles.joblib")
+    X = inputs(frame, models_dir)
     output[["q10", "q50", "q90"]] = np.sort(
         np.column_stack([m.predict(X) for m in models.values()]), axis=1)
     return output.reset_index(drop=True)
