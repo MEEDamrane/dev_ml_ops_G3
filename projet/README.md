@@ -68,3 +68,14 @@ docker compose run --rm ml
 Le service `ml` lit `data/` en lecture seule. Les modèles et prédictions restent dans `docker-output/models/`. Le notebook exécuté, les figures et les rapports se trouvent dans `docker-output/artifacts/`. Une nouvelle exécution actualise ces sorties Docker. Les résultats Windows restent séparés.
 
 Pour relancer uniquement l'évaluation après entraînement, utiliser `docker compose run --rm ml python -m monprojet.evaluate`. Reconstruire l'image après une modification du code ou des dépendances. Aucun port réseau n'est à ouvrir.
+
+## MLOps (sprints 5 et 6)
+
+```powershell
+.\scripts\setup_dvc.ps1
+.\scripts\start_mlflow.ps1     # terminal separe
+dvc repro
+python -m monprojet.mlops.promotion
+```
+
+Voir `docs/mlflow-guide.md`, `docs/dvc-guide.md` et `docs/mlops-architecture.md`.
