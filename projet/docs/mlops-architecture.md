@@ -15,20 +15,7 @@ Modifications du code des autres lots, a faire relire :
 
 ## Personne 4 (API)
 
-```python
-from monprojet.mlops.registry import load_model
-
-champion = load_model()                  # LookupError si aucun champion
-champion.version                         # version active
-champion.input_schema["features"]        # colonnes attendues, dans l'ordre
-champion.output_schema                   # prediction, q10, q50, q90
-champion.metrics                         # metriques du run
-champion.forecast_day(history, day)      # 24 lignes ; history = un batiment, avant `day`
-```
-
-URI `http://127.0.0.1:5000`, modele `EnergyFlow-Forecaster`, alias `champion`.
-`forecast_day` calcule les variables : l'API fournit l'historique au format du Parquet.
-Apres une promotion ou un rollback, l'API doit rappeler `load_model()`.
+Voir [le contrat d'integration](contrat-personne-4.md).
 
 ## Personne 5 (DevOps)
 

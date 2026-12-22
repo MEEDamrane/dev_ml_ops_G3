@@ -78,4 +78,6 @@ dvc repro
 python -m monprojet.mlops.promotion
 ```
 
-Voir `docs/mlflow-guide.md`, `docs/dvc-guide.md` et `docs/mlops-architecture.md`.
+Voir [installation Windows](docs/installation-windows.md), [MLflow](docs/mlflow-guide.md),
+[DVC](docs/dvc-guide.md), [architecture](docs/mlops-architecture.md),
+[contrat de l'API](docs/contrat-personne-4.md) et [rapport des sprints](docs/rapport-sprints-5-6.md).

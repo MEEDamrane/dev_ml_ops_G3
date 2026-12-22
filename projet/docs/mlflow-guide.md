@@ -18,6 +18,13 @@ figures, fiche du modele, versions) et 12 runs enfants (9 regresseurs, 3 quantil
 Les trois references (naive, J-1, J-7) sont des metriques du parent.
 La selection utilise `val_mae` uniquement (logique existante de `train.py`).
 
+Tag `data_origin` : `BDG2` si les trois sources ont les empreintes officielles, sinon `non-BDG2`.
+Filtre dans l'interface : `tags.data_origin = "BDG2"`. Les tests utilisent des registres temporaires.
+Autres tags : `data_sha256`, `git_commit`, `git_dirty`, `code_sha256`.
+
+Etat au 22 decembre 2026 : deux versions BDG2 aux metriques identiques. La version 1 a ete refusee
+(code modifie depuis l'entrainement), la version 2 est `champion`.
+
 ## Promotion et rollback
 
 ```powershell
