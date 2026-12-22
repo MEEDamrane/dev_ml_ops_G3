@@ -1,8 +1,20 @@
 import logging
+import sys
+from pathlib import Path
 from typing import Any, Optional
 from api.config import settings
 
 logger = logging.getLogger("energyflow.model_service")
+
+PROJET_DIR = Path(__file__).resolve().parents[2] / "projet"
+if PROJET_DIR.exists():
+    sys.path = [str(PROJET_DIR)] + [
+        p for p in sys.path if p not in ("", str(PROJET_DIR.parent))
+    ]
+    # Purge éventuelle d'un ancien module 'monprojet' déjà en cache
+    for mod in list(sys.modules):
+        if mod == "monprojet" or mod.startswith("monprojet."):
+            del sys.modules[mod]
 
 
 class ModelUnavailableError(RuntimeError):
@@ -28,6 +40,10 @@ class ModelService:
                 settings.mlflow_model_name,
                 getattr(champion, "version", "unknown"),
             )
+        except LookupError as exc:
+            self._champion = None
+            self._last_error = f"Aucun champion promu: {exc}"
+            logger.error("%s", self._last_error)
         except Exception as exc:
             self._champion = None
             self._last_error = str(exc)
