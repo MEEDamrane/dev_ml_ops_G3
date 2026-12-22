@@ -27,15 +27,16 @@ Les sept régressions ont été comparées, dont XGBoost 3.4.1. Recherche tempor
 
 Voir [le rapport](choix-modele.md) et [la fiche du modèle](model_card.md).
 
-## Sprint 5 - valide sur BDG2 sous Linux le 22 decembre 2026, Windows a confirmer
+## Sprint 5 - valide sur BDG2 sous Linux et Windows 10 le 22 decembre 2026, Windows 11 a confirmer
 
 Suivi, registre et promotion verifies sur donnees reelles : champion version 2, MAE test 5,344 kWh,
 gain 15,07 %, couverture 80,28 %. Rollback verifie sur un registre de test isole.
-Reste : `start_mlflow.ps1` sous Windows 11.
+`start_mlflow.ps1` verifie sous Windows 10. Reste : la meme verification sous Windows 11.
 
-## Sprint 6 - valide sur BDG2 sous Linux le 22 decembre 2026, Windows a confirmer
+## Sprint 6 - valide sur BDG2 sous Linux et Windows 10 le 22 decembre 2026, Windows 11 a confirmer
 
 `dvc.lock` produit avec BDG2 et versionne. Reproductibilite, restauration d'une version des donnees,
-`dvc push` et `dvc pull` verifies. Reste : `setup_dvc.ps1` sous Windows 11.
+`dvc push` et `dvc pull` verifies. `setup_dvc.ps1` verifie sous
+Windows 10. Reste : la meme verification sous Windows 11.
 
 Voir [le rapport](rapport-sprints-5-6.md) et [les tests](rapport-tests.md).

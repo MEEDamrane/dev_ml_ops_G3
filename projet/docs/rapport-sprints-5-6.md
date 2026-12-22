@@ -1,7 +1,7 @@
 # Rapport final · Sprints 5 et 6 (22 décembre 2026)
 
 Le pipeline DVC a été exécuté sur les données BDG2 officielles et un champion réel est enregistré
-dans MLflow. **Reste à faire : la validation des scripts PowerShell sous Windows 11.**
+dans MLflow, sous Linux et sous Windows 10. **Reste à faire : la même validation sous Windows 11.**
 
 ## Résultats réels
 
@@ -37,12 +37,15 @@ Détails : [évaluation](rapport-evaluation.md) et [tests](rapport-tests.md).
 | Promotion | validée sur BDG2 |
 | Rollback | validé sur registre de test isolé |
 | Pipeline, `dvc.lock`, reproductibilité, push et pull | validés sur BDG2 |
-| Scripts PowerShell sous Windows 11 | **à valider** (`scripts/verify_windows.ps1`, exécuté seulement avec PowerShell 7 sous Linux) |
+| Scripts PowerShell sous Windows 10 (PowerShell 5.1, Python 3.12.10) | validés, avec pipeline BDG2, promotion et 66 tests |
+| Scripts PowerShell sous Windows 11 | **à valider** : lancer `scripts/verify_windows.ps1` |
 
 ## Points ouverts
 
 - `feature/machine-learning` n'est pas fusionnée dans `main` : la fusionner avant `feature/mlops`.
-- Le registre MLflow est local : chaque poste importe l'archive ou reconstruit le champion. Un registre
+- Le registre MLflow est local. Celui livré en archive a pour champion la version 2 (Linux), celui du PC
+  de Salah la version 1 (Windows) : mêmes données et mêmes métriques. Chaque poste importe l'archive
+  ou reconstruit le champion. Un registre
   partagé reste à décider en équipe.
 - L'image Docker n'a pas été reconstruite avec ces modifications.
 - Remarques sur les quantiles à transmettre à la personne 2 : voir l'évaluation.
