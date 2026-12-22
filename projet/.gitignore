@@ -16,3 +16,4 @@ mlruns/
 mlflow.db
 reports/raw_validation.json
 reports/decisions.jsonl
+reports/windows_check.txt
