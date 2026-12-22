@@ -14,3 +14,6 @@ psutil==7.2.2
 nbformat>=5.10,<6
 nbclient>=0.10,<1
 ipykernel>=6,<8
+mlflow==3.19.0
+dvc==3.67.1
+PyYAML==6.0.5

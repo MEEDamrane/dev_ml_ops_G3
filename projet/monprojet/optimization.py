@@ -1,6 +1,8 @@
 """Espaces d'optimisation limites pour les modèles coûteux."""
 from sklearn.model_selection import RandomizedSearchCV
 
+from monprojet import config
+
 
 PARAM_GRIDS = {
     "random_forest": {
@@ -30,10 +32,10 @@ def randomized_search(pipeline, parameter_grid, X, y, cv):
     search = RandomizedSearchCV(
         pipeline,
         parameter_grid,
-        n_iter=3,
+        n_iter=config.TUNING_ITERATIONS,
         scoring="neg_mean_absolute_error",
         cv=cv,
-        random_state=42,
+        random_state=config.SEED,
         n_jobs=1,
         error_score="raise", refit=False,
     )
