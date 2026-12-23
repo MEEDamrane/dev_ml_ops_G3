@@ -1,8 +1,38 @@
-# EnergyFlow AI - Data Engineering
+# EnergyFlow AI
+
+Prévision de la consommation électrique horaire de bâtiments, 24 heures à l'avance, avec intervalle Q10-Q90.
+Données réelles Building Data Genome Project 2. API FastAPI, interface Streamlit, registre MLflow, pipeline DVC,
+monitoring Prometheus et Grafana. Tout fonctionne en local.
+
+## Démarrage rapide
+
+Prérequis : Docker Desktop (WSL2), Python 3.12, et le registre MLflow du champion dans `mlflow_data/`.
+
+```powershell
+python scripts/init_env.py
+.\scripts\start_all.ps1
+```
+
+Streamlit : http://127.0.0.1:8501. API : http://127.0.0.1:8000/docs. Grafana : http://127.0.0.1:3000.
+
+| Besoin | Document |
+|---|---|
+| Installer, démarrer, dépanner | [Guide de déploiement](docs/deployment-guide.md) |
+| Comprendre l'ensemble | [Architecture finale](docs/architecture-finale.md) |
+| Surveiller, lire les alertes | [Guide de monitoring](docs/monitoring-guide.md) |
+| Réentraîner, promouvoir, revenir en arrière | [Gouvernance](docs/gouvernance.md) |
+| Présenter le projet | [Guide de démonstration](docs/guide-demonstration.md) |
+| Résultats et limites | [Validation finale](docs/rapport-validation-finale.md) |
+| État des dix sprints | [Suivi](docs/sprint-status.md) |
+
+Développement : `pip install -r requirements-app.txt`, puis `python -m pytest`, `ruff check .` et
+`mypy monprojet api monitoring`.
+
+## Data Engineering (sprints 1 et 2)
 
 Ce lot realise les sprints 1 et 2: acquisition, ingestion, nettoyage et validation des donnees energetiques BDG2. Il produit un Parquet exploitable par le lot Machine Learning et un rapport JSON calcule pendant l'execution.
 
-## Installation Windows 11 / Python 3.12
+### Installation Windows 11 / Python 3.12
 
 ```powershell
 python -m venv .venv
