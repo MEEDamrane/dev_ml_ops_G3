@@ -31,6 +31,7 @@ Mesures du 23 décembre 2026, sur la pile Docker complète et les données BDG2 
 | Suite complète, Linux | 184 réussis |
 | Bout en bout sur le champion BDG2 réel et la pile Docker | 1 réussi |
 | Suite complète dans le conteneur, lors de la promotion | 183 réussis, 2 ignorés (absents du conteneur : Docker et pile à tester) |
+| [CI GitHub Actions](https://github.com/MEEDamrane/dev_ml_ops_G3/actions/runs/51212926277), pull request 14 | trois jobs réussis, 184 tests, couverture de 98 % |
 | Ruff, format, Mypy, actionlint, règles Prometheus | aucune erreur |
 | Couverture de `monprojet`, `api`, `frontend` et `monitoring` | **98 %** de 2 320 instructions, module le plus bas : 89 % |
 
@@ -136,4 +137,3 @@ démonstration, pas pour de nombreux utilisateurs.
 ## Non vérifié
 
 - Exécution sur Windows 11 avec Docker Desktop. Les scripts PowerShell passent sous PowerShell 7 pour Linux.
-- Exécution de la CI sur GitHub : la branche n'est pas poussée. Ses commandes ont été exécutées localement.
