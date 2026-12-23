@@ -10,6 +10,7 @@ non satisfait. Rien n'est repute valide sans avoir ete execute.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -17,6 +18,8 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -73,10 +76,33 @@ def repository() -> str:
 
 
 def pipeline() -> str:
-    output = run(sys.executable, "-m", "dvc", "status")
-    if "up to date" not in output:
-        raise RuntimeError(f"pipeline a relancer (dvc repro) : {output[:300]}")
-    return "donnees, code, modeles et dvc.lock coherents"
+    """Compare les fichiers a dvc.lock, y compris quand le cache DVC est vide (archive, copie)."""
+    status = json.loads(run(sys.executable, "-m", "dvc", "status", "--json"))
+    changes = [change for stage in status.values() for change in stage]
+    uncached = {
+        path
+        for change in changes
+        if isinstance(change, dict)
+        for path, state in change.get("changed outs", {}).items()
+        if state == "not in cache"
+    }
+    others = [c for c in changes if not (isinstance(c, dict) and set(c.get("changed outs", {})) <= uncached)]
+    others += [c for c in changes if isinstance(c, dict) and set(c) != {"changed outs"}]
+    if others:
+        raise RuntimeError(f"pipeline a relancer (dvc repro) : {str(others)[:300]}")
+    if not uncached:
+        return "donnees, code, modeles et dvc.lock coherents"
+    # Sans cache, DVC ne dit pas si un fichier a ete modifie : comparer les empreintes directement.
+    lock = yaml.safe_load((ROOT / "dvc.lock").read_text(encoding="utf-8"))
+    expected = {out["path"]: out["md5"] for stage in lock["stages"].values() for out in stage.get("outs", [])}
+    wrong = []
+    for path in sorted(uncached):
+        with (ROOT / path).open("rb") as handle:
+            if hashlib.file_digest(handle, "md5").hexdigest() != expected[path]:
+                wrong.append(path)
+    if wrong:
+        raise RuntimeError(f"fichiers differents de dvc.lock : {wrong}")
+    return f"{len(uncached)} fichiers identiques a dvc.lock (cache DVC local vide)"
 
 
 def champion() -> str:
