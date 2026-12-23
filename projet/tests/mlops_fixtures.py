@@ -1,6 +1,7 @@
 """Donnees SYNTHETIQUES au format BDG2 et projet temporaire isole."""
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,14 @@ def write_raw(directory: Path, days: int = 30) -> None:
                   "dewTemperature": 5.0, "seaLvlPressure": 1013.0, "windDirection": 180.0,
                   "windSpeed": 3.0, "precipDepth1HR": 0.0, "cloudCoverage": 2.0}
                  ).to_csv(directory / "weather.csv", index=False)
+
+
+def remove_tree(path: Path) -> None:
+    """DVC met son cache en lecture seule ; Windows refuse alors de supprimer les fichiers."""
+    def make_writable(function, name, _):
+        os.chmod(name, stat.S_IWRITE | stat.S_IREAD)
+        function(name)
+    shutil.rmtree(path, onexc=make_writable)
 
 
 def isolated_project(tmp: Path):

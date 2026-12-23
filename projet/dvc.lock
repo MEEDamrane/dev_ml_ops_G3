@@ -116,8 +116,8 @@ stages:
       size: 1534665
     - path: data/processed/quality_report.json
       hash: md5
-      md5: 044c748cd7cbf287434c7214d69be3f0
-      size: 1630
+      md5: 326edbf6a48fa3f1c0b7ed73a3d9e4e0
+      size: 1562
   features:
     cmd: python -m monprojet.mlops.pipeline features
     deps:
@@ -144,8 +144,8 @@ stages:
     outs:
     - path: data/processed/features.parquet
       hash: md5
-      md5: becd2b348e279d163158c9efdbac3398
-      size: 3406692
+      md5: 09c731816ce4fe82ec55f80ec9229b93
+      size: 3406696
   train:
     cmd: python -m monprojet.mlops.pipeline train
     deps:
@@ -155,8 +155,8 @@ stages:
       size: 1534665
     - path: data/processed/features.parquet
       hash: md5
-      md5: becd2b348e279d163158c9efdbac3398
-      size: 3406692
+      md5: 09c731816ce4fe82ec55f80ec9229b93
+      size: 3406696
     - path: monprojet/baselines.py
       hash: md5
       md5: 8b4fd6f163ae89646dfdeef06162cea4
@@ -220,40 +220,40 @@ stages:
     outs:
     - path: models/best_params.json
       hash: md5
-      md5: f945e4d43aadfd1aa8ae4427eb0a5d1f
-      size: 450
+      md5: 4fdf0a42e41bf3b3644f6e98d527a3f8
+      size: 431
     - path: models/comparison.csv
       hash: md5
-      md5: ef964c97773b509c37d1019e4850b6cd
-      size: 1500
+      md5: e43d40e03162fac89dd24429577cfca7
+      size: 1487
     - path: models/feature_schema.json
       hash: md5
-      md5: 06215b6bf629aa8e12687631617d2052
-      size: 1990
+      md5: 06d579d73546d2f844f48e9e4fba96cc
+      size: 1903
     - path: models/metrics.json
       hash: md5
-      md5: 9a2df5bc9a76f8fe8ef5ceda90a23aff
-      size: 6325
+      md5: 71c54e27eba13f1cd7ab35e12f12a4c1
+      size: 6097
     - path: models/mlflow_run.json
       hash: md5
-      md5: 4992daf09a443a2e2c995d71abb3ce32
+      md5: 919fc7fa4a3b827f6722ae856d7d6d4d
       size: 46
     - path: models/model.joblib
       hash: md5
-      md5: 1cbfd1b265ddc5c94bc5abcd7aa28374
-      size: 47918995
+      md5: 328b7297b4efdda60f10697c14ba5aeb
+      size: 47919027
     - path: models/model_metadata.json
       hash: md5
-      md5: b7432b679bd4172a42542a8979d49427
-      size: 1541
+      md5: 404f70f59a8e4ff761046d51cedf3694
+      size: 1482
     - path: models/predictions_test.parquet
       hash: md5
       md5: 8dbfe2c7c17414be85d487e72bedb245
       size: 1107139
     - path: models/quantiles.joblib
       hash: md5
-      md5: 082b45e941a7793b6cbc9e858d20379c
-      size: 1790806
+      md5: 0aa218d2eef97e47e2a51ff89d75cac0
+      size: 1790829
   evaluate:
     cmd: python -m monprojet.mlops.pipeline evaluate
     deps:
@@ -263,32 +263,32 @@ stages:
       size: 1534665
     - path: models/feature_schema.json
       hash: md5
-      md5: 06215b6bf629aa8e12687631617d2052
-      size: 1990
+      md5: 06d579d73546d2f844f48e9e4fba96cc
+      size: 1903
     - path: models/metrics.json
       hash: md5
-      md5: 9a2df5bc9a76f8fe8ef5ceda90a23aff
-      size: 6325
+      md5: 71c54e27eba13f1cd7ab35e12f12a4c1
+      size: 6097
     - path: models/mlflow_run.json
       hash: md5
-      md5: 4992daf09a443a2e2c995d71abb3ce32
+      md5: 919fc7fa4a3b827f6722ae856d7d6d4d
       size: 46
     - path: models/model.joblib
       hash: md5
-      md5: 1cbfd1b265ddc5c94bc5abcd7aa28374
-      size: 47918995
+      md5: 328b7297b4efdda60f10697c14ba5aeb
+      size: 47919027
     - path: models/model_metadata.json
       hash: md5
-      md5: b7432b679bd4172a42542a8979d49427
-      size: 1541
+      md5: 404f70f59a8e4ff761046d51cedf3694
+      size: 1482
     - path: models/predictions_test.parquet
       hash: md5
       md5: 8dbfe2c7c17414be85d487e72bedb245
       size: 1107139
     - path: models/quantiles.joblib
       hash: md5
-      md5: 082b45e941a7793b6cbc9e858d20379c
-      size: 1790806
+      md5: 0aa218d2eef97e47e2a51ff89d75cac0
+      size: 1790829
     - path: monprojet/baselines.py
       hash: md5
       md5: 8b4fd6f163ae89646dfdeef06162cea4
@@ -352,7 +352,7 @@ stages:
     deps:
     - path: models/mlflow_run.json
       hash: md5
-      md5: 4992daf09a443a2e2c995d71abb3ce32
+      md5: 919fc7fa4a3b827f6722ae856d7d6d4d
       size: 46
     - path: monprojet/config.py
       hash: md5
@@ -391,5 +391,5 @@ stages:
     outs:
     - path: reports/decision.json
       hash: md5
-      md5: a48b45f397a001825dc20ca8440ac040
+      md5: 9331e1cbe0c54859894fad4aa6777e10
       size: 565

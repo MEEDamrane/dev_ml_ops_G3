@@ -42,3 +42,20 @@ Entre les versions 1 et 2, seul le code MLOps a changé (type du numéro de vers
 - `forecast_day` acceptait une consommation négative ou des horodatages décalés de 30 minutes.
 - Sous Windows, des fins de ligne CRLF auraient changé les empreintes de `dvc.lock` : `.gitattributes`
   impose LF.
+- Le test DVC de bout en bout échouait sous Windows : chemins de plus de 260 caractères et cache en
+  lecture seule. Son dossier temporaire et son nettoyage ont été corrigés, ses assertions sont inchangées.
+
+## Windows 10
+
+Windows 10 Pro 10.0.19045, PowerShell 5.1, Python 3.12.10, 8 Go de RAM. **Windows 11 reste à vérifier.**
+
+| Vérification | Résultat |
+|---|---|
+| `start_mlflow.ps1` : démarrage, port occupé refusé, persistance SQLite | réussi |
+| `setup_dvc.ps1`, puis `dvc push` et `dvc pull` dans un clone temporaire | réussi, 4 fichiers comparés identiques |
+| `dvc repro` sur BDG2 | réussi, `evaluation.json` et Parquet identiques à Linux |
+| Tests | 65/66, puis 66/66 après correction du test |
+| Promotion | refusée tant qu'un test échouait, puis acceptée, 12 contrôles sur 12 |
+| Alias `champion` après redémarrage | conservé |
+| `example_forecast.py` | 24 heures, 0,57 s |
+| Mémoire maximale | 850 Mo pour une étape, 571 Mo pour le serveur |

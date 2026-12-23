@@ -25,7 +25,8 @@ Le Parquet régénéré a la même empreinte SHA-256. MAE, gain et couverture de
 Une seule différence : XGBoost obtient 5,408 kWh en validation au lieu de 5,254, car la recherche
 retient une autre des trois combinaisons. Celle retenue sous Windows (150 arbres, profondeur 6)
 obtient ici 7,660 en validation croisée au lieu de 7,503 et passe derrière une autre (7,574).
-Les données, la graine et la version étant identiques, la cause probable est la plateforme.
+Une exécution sous Windows 10 (Python 3.12.10) avec le même code redonne 5,254 : l'écart vient de la
+plateforme.
 Le modèle retenu ne change pas : la forêt reste meilleure dans les deux cas (4,944).
 
 ## Points à transmettre à la personne 2

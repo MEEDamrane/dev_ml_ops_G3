@@ -1,5 +1,7 @@
 # Installation sous Windows 11
 
+Procédure vérifiée sous Windows 10 ; à confirmer sous Windows 11.
+
 Prérequis : Python 3.12 (64 bits), Git, 5 Go libres. Commandes PowerShell, depuis `projet/`.
 
 ```powershell
@@ -20,9 +22,9 @@ dossier temporaire : le vrai registre n'est pas touché.
 
 Le registre MLflow n'est pas dans Git. Deux possibilités :
 
-1. **Reprendre le registre existant** : extraire `energyflow-registre-mlflow.zip` dans `projet\`
-   (il crée `mlflow_data\`), puis `energyflow-stockage-dvc.zip` dans `C:\dvc-stockage\`,
-   et lancer `dvc pull`.
+1. **Reprendre le registre existant** : extraire `energyflow-ai-complet.zip`, qui contient déjà
+   `mlflow_data\`, les données et les modèles, puis lancer une fois `dvc commit --force` pour remplir
+   le cache DVC. `dvc status` doit ensuite être à jour.
 2. **Reconstruire** : démarrer le serveur, puis `dvc repro --force` et
    `python -m monprojet.mlops.promotion`.
 

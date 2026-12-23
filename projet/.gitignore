@@ -17,3 +17,12 @@ mlflow.db
 reports/raw_validation.json
 reports/decisions.jsonl
 reports/windows_check.txt
+monitoring_data/
+.coverage
+htmlcov/
+coverage.xml
+.ruff_cache/
+.mypy_cache/
+reports/benchmark.json
+reports/validation.json
+reports-ci/
