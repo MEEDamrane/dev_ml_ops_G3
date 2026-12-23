@@ -134,6 +134,25 @@ le modèle avec les bibliothèques de son entraînement.
 L'API traite une prévision à la fois. Quatre clients attendent donc leur tour : c'est suffisant pour une
 démonstration, pas pour de nombreux utilisateurs.
 
+## Essai sous Windows 10
+
+PC de Salah, 23 décembre 2026 : Windows 10 Pro 19045, **8 Go de RAM**, PowerShell 5.1, Python 3.12.10,
+Docker 29.8.2 sous WSL2 (6 Go au maximum).
+
+| Contrôle | Résultat |
+|---|---|
+| Suite de tests | 183 réussis, 2 ignorés, aucun échec, 18 min |
+| Test réel de bout en bout, un des deux ignorés, relancé avec Docker | réussi. L'autre exige un socket Unix |
+| `start_all.ps1 -CoreOnly -Build` | réussi, 5 min 47 s |
+| `start_all.ps1` complet, `check_services.ps1` | réussis, 7 services, champion version 2 |
+| `smoke_test.py --monitoring` | 10 contrôles sur 10 |
+| `validate_project.py`, pile démarrée | aucun échec après la correction ci-dessous |
+
+- **Défaut trouvé et corrigé :** sous Windows, `validate_project.py` ne retrouvait pas les fichiers dans `dvc.lock`
+  à cause des barres inverses. Un test couvre maintenant ce contrôle.
+- **8 Go suffisent tout juste :** la RAM libre est descendue à 0,4 Go avec le monitoring. Préférer `-CoreOnly`.
+- Grafana utilisait 327 Mo sur les 384 autorisés.
+
 ## Non vérifié
 
-- Exécution sur Windows 11 avec Docker Desktop. Les scripts PowerShell passent sous PowerShell 7 pour Linux.
+- Exécution sur un PC Windows 11 de 16 Go.

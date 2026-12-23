@@ -3,7 +3,7 @@
 python scripts/validate_project.py [--tests] [--no-stack]
 
 --tests     execute aussi toute la suite pytest (plusieurs minutes)
---no-stack  ne controle pas les conteneurs (machine sans Docker demarre)
+--no-stack  ne controle pas les conteneurs ; MLflow doit quand meme repondre (start_mlflow.ps1)
 
 Resultat : tableau a l'ecran et reports/validation.json. Code retour 1 au premier critere obligatoire
 non satisfait. Rien n'est repute valide sans avoir ete execute.
@@ -98,7 +98,7 @@ def pipeline() -> str:
     wrong = []
     for path in sorted(uncached):
         with (ROOT / path).open("rb") as handle:
-            if hashlib.file_digest(handle, "md5").hexdigest() != expected[path]:
+            if hashlib.file_digest(handle, "md5").hexdigest() != expected[Path(path).as_posix()]:
                 wrong.append(path)
     if wrong:
         raise RuntimeError(f"fichiers differents de dvc.lock : {wrong}")

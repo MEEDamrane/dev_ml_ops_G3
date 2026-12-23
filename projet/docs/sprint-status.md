@@ -46,12 +46,12 @@ Voir [le rapport](rapport-sprints-5-6.md) et [les tests](rapport-tests.md).
 `/predict` échouait avec le vrai champion. Corrigé, puis testé avec un vrai modèle et dans Docker.
 Voir [le rapport d'origine](rapport-sprints-7-8.md) et [les corrections](rapport-sprints-9-10.md).
 
-## Sprint 9 - validé sous Linux le 23 décembre 2026, Windows 11 à confirmer
+## Sprint 9 - validé sous Linux et Windows 10 le 23 décembre 2026, Windows 11 à confirmer
 
 Images, profils Compose, CI, 184 tests, couverture de 98 %, démarrage depuis une copie propre.
 [Première CI verte sur GitHub](https://github.com/MEEDamrane/dev_ml_ops_G3/actions/runs/51212926277). Reste : démarrage sous Windows 11.
 
-## Sprint 10 - validé sous Linux le 23 décembre 2026
+## Sprint 10 - validé sous Linux et Windows 10 le 23 décembre 2026
 
 Métriques, trois tableaux de bord, huit alertes, dérive et performance sur BDG2, réentraînement et rollback en copie
 isolée. Le suivi montre une faiblesse réelle du modèle du 23 au 31 décembre.

@@ -2,7 +2,7 @@
 
 23 décembre 2026. Branche `feature/devops-monitoring`. Contrôle : `python scripts/validate_project.py`.
 
-**Conclusion.** Les dix sprints fonctionnent ensemble sur la machine de validation Linux. **Le projet n'est pas
+**Conclusion.** Les dix sprints fonctionnent ensemble sous Linux et sur un PC Windows 10 de 8 Go. **Le projet n'est pas
 encore terminé** : deux critères restent à vérifier par l'équipe.
 
 1. Démarrer la pile sur un PC Windows 11 de 16 Go.
@@ -22,8 +22,8 @@ Les résultats marqués « rapport » viennent des documents de l'équipe. Les a
 | 6. DVC | Personne 3 | `dvc.yaml`, `dvc.lock` | `dvc pull` de 18 fichiers, pipeline exécuté dans Docker | validé, stockage local à un PC |
 | 7. API | Personne 4 | `api/` | Erreur 500 avec le vrai modèle corrigée. Contrat testé | validé après correction |
 | 8. Interface | Personne 4 | `frontend/` | Toutes les pages testées. Prévision réelle vue à l'écran | validé après correction |
-| 9. Docker, CI/CD, qualité | Personne 5 | `docker/`, Compose, `ci.yml`, `scripts/`, tests | 184 tests, couverture 98 %, démarrage depuis une copie propre | validé sous Linux et sur GitHub. Windows 11 à faire |
-| 10. Monitoring, gouvernance | Personne 5 | `monitoring/`, tableaux de bord, alertes, réentraînement | Dérive et performance réelles, pannes, rollback | validé sous Linux |
+| 9. Docker, CI/CD, qualité | Personne 5 | `docker/`, Compose, `ci.yml`, `scripts/`, tests | 184 tests, couverture 98 %, démarrage depuis une copie propre | validé sous Linux, Windows 10 et sur GitHub. Windows 11 à faire |
+| 10. Monitoring, gouvernance | Personne 5 | `monitoring/`, tableaux de bord, alertes, réentraînement | Dérive et performance réelles, pannes, rollback | validé sous Linux et Windows 10 |
 
 Détail des mesures : [rapport-sprints-9-10.md](rapport-sprints-9-10.md). Détail des sprints 5 et 6 :
 [rapport-sprints-5-6.md](rapport-sprints-5-6.md).

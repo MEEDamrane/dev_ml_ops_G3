@@ -1,5 +1,6 @@
 """Coherence de l'infrastructure : Compose, images, dependances, CI et secrets."""
 
+import hashlib
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import pytest
 import yaml
 
 from monprojet import config
-from scripts import init_env, smoke_test
+from scripts import init_env, smoke_test, validate_project
 
 ROOT = config.ROOT
 COMPOSE = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
@@ -142,3 +143,20 @@ def test_compose_files_are_valid_for_docker():
         pytest.skip("greffon Compose absent")
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout)["services"].keys() == SERVICES.keys()
+
+
+def test_files_are_compared_to_dvc_lock_without_cache(tmp_path, monkeypatch):
+    """Sous Windows, DVC annonce data\\a.csv alors que dvc.lock contient data/a.csv."""
+    source = tmp_path / "data" / "a.csv"
+    source.parent.mkdir()
+    source.write_text("x")
+    lock = {"stages": {"prepare": {"outs": [{"path": "data/a.csv", "md5": hashlib.md5(b"x").hexdigest()}]}}}  # noqa: S324
+    (tmp_path / "dvc.lock").write_text(yaml.safe_dump(lock), encoding="utf-8")
+    native = str(source.relative_to(tmp_path))
+    status = json.dumps({"prepare": [{"changed outs": {native: "not in cache"}}]})
+    monkeypatch.setattr(validate_project, "ROOT", tmp_path)
+    monkeypatch.setattr(validate_project, "run", lambda *_: status)
+    assert "1 fichiers identiques" in validate_project.pipeline()
+    source.write_text("modifie")
+    with pytest.raises(RuntimeError, match="differents de dvc.lock"):
+        validate_project.pipeline()
