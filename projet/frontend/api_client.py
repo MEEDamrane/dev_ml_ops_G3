@@ -1,4 +1,5 @@
 import os
+
 import httpx
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
@@ -46,10 +47,14 @@ class EnergyFlowClient:
         return self._get(
             "/data/history",
             params={
-                "building_id": building_id,
-                "start_date": start_date,
-                "end_date": end_date,
-                "limit": limit,
+                name: value
+                for name, value in {
+                    "building_id": building_id,
+                    "start_date": start_date,
+                    "end_date": end_date,
+                    "limit": limit,
+                }.items()
+                if value is not None
             },
         )
 
