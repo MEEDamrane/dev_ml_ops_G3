@@ -40,3 +40,21 @@ gain 15,07 %, couverture 80,28 %. Rollback verifie sur un registre de test isole
 Windows 10. Reste : la meme verification sous Windows 11.
 
 Voir [le rapport](rapport-sprints-5-6.md) et [les tests](rapport-tests.md).
+
+## Sprints 7 et 8 - corrigés et validés sous Linux le 23 décembre 2026
+
+`/predict` échouait avec le vrai champion. Corrigé, puis testé avec un vrai modèle et dans Docker.
+Voir [le rapport d'origine](rapport-sprints-7-8.md) et [les corrections](rapport-sprints-9-10.md).
+
+## Sprint 9 - validé sous Linux le 23 décembre 2026, Windows 11 et GitHub Actions à confirmer
+
+Images, profils Compose, CI, 184 tests, couverture de 98 %, démarrage depuis une copie propre.
+Reste : démarrage sous Windows 11 et première exécution de la CI sur GitHub.
+
+## Sprint 10 - validé sous Linux le 23 décembre 2026
+
+Métriques, trois tableaux de bord, huit alertes, dérive et performance sur BDG2, réentraînement et rollback en copie
+isolée. Le suivi montre une faiblesse réelle du modèle du 23 au 31 décembre.
+Reste : relecture et fusion dans `main` par l'équipe.
+
+Voir [la validation finale](rapport-validation-finale.md).
