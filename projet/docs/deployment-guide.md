@@ -16,7 +16,7 @@ par Git. Il n'est jamais remplacé s'il existe déjà.
 
 Les données, les modèles et le registre MLflow ne sont pas dans Git. Quatre possibilités :
 
-- **Google Drive** (depuis un clone) : placer `cle-drive.json` dans `projet/`, puis `dvc pull`
+- **Google Drive** (depuis un clone) : `python scripts/pull_data.py`
   (voir [dvc-guide.md](dvc-guide.md)).
 - **Archive complète** (le plus simple) : extraire `energyflow-ai-complet.zip`. Elle contient le code, l'historique
   Git, les données et le registre. Il reste à lancer `init_env.py`.

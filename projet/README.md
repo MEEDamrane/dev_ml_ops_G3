@@ -6,24 +6,22 @@ monitoring Prometheus et Grafana. Tout fonctionne en local.
 
 ## Télécharger les données et le registre
 
-Les données et le registre MLflow ne sont pas dans Git. DVC les télécharge depuis le
-[dossier Google Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H) (environ 335 Mo).
-
-1. Demander à Salah le fichier `cle-drive.json` et le placer dans `projet/`. Il donne un accès en lecture seule.
-   Il est ignoré par Git : ne jamais le publier.
-2. Depuis `projet/`, environnement Python activé :
+Les données et le registre MLflow ne sont pas dans Git. Ils sont dans le
+[dossier Google Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H), en lecture libre
+(environ 350 Mo). Depuis `projet/`, environnement Python activé :
 
 ```powershell
 pip install -r requirements.txt
-dvc pull
+python scripts/pull_data.py
 ```
 
-`dvc pull` remplit `data/`, `models/`, `mlflow_data/` et `reports/raw_validation.json`. Le lancer avant de démarrer
-MLflow ou Docker. Détails et dépannage : [guide DVC](docs/dvc-guide.md).
+Le script télécharge les fichiers sans compte Google, vérifie leurs empreintes, puis lance `dvc pull`, qui remplit
+`data/`, `models/`, `mlflow_data/` et `reports/raw_validation.json`. Ensuite, `dvc pull` seul suffit pour les restaurer.
+Le lancer avant de démarrer MLflow ou Docker. Détails : [guide DVC](docs/dvc-guide.md).
 
 ## Démarrage rapide
 
-Prérequis : Docker Desktop (WSL2), Python 3.12, et `dvc pull` déjà exécuté (section précédente).
+Prérequis : Docker Desktop (WSL2), Python 3.12, et les données téléchargées (section précédente).
 
 ```powershell
 python scripts/init_env.py

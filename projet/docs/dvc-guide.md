@@ -3,12 +3,19 @@
 ## Telecharger depuis Google Drive (depuis `projet/`)
 
 ```powershell
-pip install -r requirements.txt      # installe aussi dvc-gdrive
-dvc pull                             # demande cle-drive.json dans projet/
+python scripts/pull_data.py
 ```
 
-Le remote par defaut, `drive`, est decrit dans `.dvc/config` et pointe vers le
-[dossier Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H).
+`dvc pull` ne sait pas lire un lien de partage Google Drive : son acces direct exige un projet Google Cloud.
+Le script fait donc le telechargement, sans compte Google :
+
+1. `drive_manifest.json` associe chaque empreinte DVC a un fichier du
+   [dossier Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H).
+2. Chaque fichier est telecharge, verifie par son MD5 et range dans `.dvc/drive` (ignore par Git).
+3. `dvc pull` lit ce dossier, qui est le remote par defaut `drive`.
+
+Un telechargement interrompu reprend au fichier manquant. Ensuite, `dvc pull` seul restaure les fichiers sans reseau.
+Prevoir 1,1 Go libre : stockage, cache DVC et fichiers de travail.
 
 | Contenu | Suivi par |
 |---|---|
@@ -18,32 +25,18 @@ Le remote par defaut, `drive`, est decrit dans `.dvc/config` et pointe vers le
 Il n'y a pas de `data.dvc` : ces fichiers sont deja des sorties du pipeline, et DVC refuse de suivre
 deux fois le meme fichier.
 
-`cle-drive.json` est la cle d'un compte de service Google qui a un acces en lecture seule au dossier. Le lien du
-dossier permet de le consulter dans un navigateur, mais DVC a besoin de cette cle. Elle ne va jamais dans Git.
-
 Si `mlflow_data/` a change sur le poste (serveur lance, promotion), `dvc pull` demande avant de le remplacer :
-arreter le serveur MLflow, copier le dossier ailleurs, puis `dvc pull --force`.
-
-Un remote local deja configure (`setup_dvc.ps1`) reste prioritaire : utiliser alors `dvc pull -r drive`.
-
-### Creer la cle (proprietaire du dossier, une seule fois)
-
-1. Sur https://console.cloud.google.com, creer un projet et activer « Google Drive API ».
-2. « IAM et administration », « Comptes de service » : creer un compte, sans role.
-3. Onglet « Cles » de ce compte : ajouter une cle JSON et la renommer `cle-drive.json`.
-4. Dans Drive, partager le dossier en lecture avec l'adresse du compte de service.
+arreter le serveur MLflow, copier le dossier ailleurs, puis `python scripts/pull_data.py --force`.
 
 ### Publier une nouvelle version
 
-Un compte de service ne peut pas ecrire dans un Drive personnel. Apres `dvc add mlflow_data` ou `dvc repro` :
+Apres `dvc repro` ou `dvc add mlflow_data`, `dvc push -r drive` ecrit les nouveaux fichiers dans `.dvc/drive`, pas en ligne.
+Pour les partager :
 
-```powershell
-dvc remote add --local copie C:\dvc-stockage\drive
-dvc push -r copie
-```
-
-Dans Drive, ajouter les nouveaux fichiers de `C:\dvc-stockage\drive\files\md5` aux memes emplacements,
-puis valider `dvc.lock` et `mlflow_data.dvc` dans Git.
+1. Deposer ces fichiers dans le dossier Drive.
+2. Ajouter pour chacun une ligne `"empreinte": "identifiant Drive"` dans `drive_manifest.json`. L'empreinte est le nom du
+   sous-dossier suivi du nom du fichier ; l'identifiant est dans le lien de partage du fichier.
+3. Valider `drive_manifest.json`, `dvc.lock` et `mlflow_data.dvc` dans Git. Un test verifie que rien ne manque.
 
 ## Stockage local (facultatif, une fois par poste, depuis `projet/`)
 
@@ -53,7 +46,7 @@ puis valider `dvc.lock` et `mlflow_data.dvc` dans Git.
 ```
 
 Le chemin est ecrit dans `.dvc/config.local`, jamais dans Git. Un remote sur un disque local
-n'est pas partage : l'equipe utilise le remote `drive`.
+n'est pas partage : l'equipe utilise le dossier Google Drive.
 
 ## Pipeline
 
