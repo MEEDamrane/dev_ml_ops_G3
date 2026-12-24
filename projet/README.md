@@ -4,9 +4,24 @@ Prévision de la consommation électrique horaire de bâtiments, 24 heures à l'
 Données réelles Building Data Genome Project 2. API FastAPI, interface Streamlit, registre MLflow, pipeline DVC,
 monitoring Prometheus et Grafana. Tout fonctionne en local.
 
+## Télécharger les données et le registre
+
+Les données et le registre MLflow ne sont pas dans Git. Ils sont dans le
+[dossier Google Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H), en lecture libre
+(environ 350 Mo). Depuis `projet/`, environnement Python activé :
+
+```powershell
+pip install -r requirements.txt
+python scripts/pull_data.py
+```
+
+Le script télécharge les fichiers sans compte Google, vérifie leurs empreintes, puis lance `dvc pull`, qui remplit
+`data/`, `models/`, `mlflow_data/` et `reports/raw_validation.json`. Ensuite, `dvc pull` seul suffit pour les restaurer.
+Le lancer avant de démarrer MLflow ou Docker. Détails : [guide DVC](docs/dvc-guide.md).
+
 ## Démarrage rapide
 
-Prérequis : Docker Desktop (WSL2), Python 3.12, et le registre MLflow du champion dans `mlflow_data/`.
+Prérequis : Docker Desktop (WSL2), Python 3.12, et les données téléchargées (section précédente).
 
 ```powershell
 python scripts/init_env.py

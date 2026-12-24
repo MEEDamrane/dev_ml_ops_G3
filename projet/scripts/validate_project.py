@@ -77,7 +77,7 @@ def repository() -> str:
 
 def pipeline() -> str:
     """Compare les fichiers a dvc.lock, y compris quand le cache DVC est vide (archive, copie)."""
-    status = json.loads(run(sys.executable, "-m", "dvc", "status", "--json"))
+    status = json.loads(run(sys.executable, "-m", "dvc", "status", "--json", "dvc.yaml"))
     changes = [change for stage in status.values() for change in stage]
     uncached = {
         path

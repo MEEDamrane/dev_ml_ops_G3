@@ -1,6 +1,44 @@
 # Guide DVC (Sprint 6)
 
-## Mise en place (une fois par poste, depuis `projet/`)
+## Telecharger depuis Google Drive (depuis `projet/`)
+
+```powershell
+python scripts/pull_data.py
+```
+
+`dvc pull` ne sait pas lire un lien de partage Google Drive : son acces direct exige un projet Google Cloud.
+Le script fait donc le telechargement, sans compte Google :
+
+1. `drive_manifest.json` associe chaque empreinte DVC a un fichier du
+   [dossier Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H).
+2. Chaque fichier est telecharge, verifie par son MD5 et range dans `.dvc/drive` (ignore par Git).
+3. `dvc pull` lit ce dossier, qui est le remote par defaut `drive`.
+
+Un telechargement interrompu reprend au fichier manquant. Ensuite, `dvc pull` seul restaure les fichiers sans reseau.
+Prevoir 1,1 Go libre : stockage, cache DVC et fichiers de travail.
+
+| Contenu | Suivi par |
+|---|---|
+| `data/`, `models/`, `reports/raw_validation.json` | `dvc.yaml` et `dvc.lock` |
+| `mlflow_data/` (base SQLite et artefacts) | `mlflow_data.dvc` |
+
+Il n'y a pas de `data.dvc` : ces fichiers sont deja des sorties du pipeline, et DVC refuse de suivre
+deux fois le meme fichier.
+
+Si `mlflow_data/` a change sur le poste (serveur lance, promotion), `dvc pull` demande avant de le remplacer :
+arreter le serveur MLflow, copier le dossier ailleurs, puis `python scripts/pull_data.py --force`.
+
+### Publier une nouvelle version
+
+Apres `dvc repro` ou `dvc add mlflow_data`, `dvc push -r drive` ecrit les nouveaux fichiers dans `.dvc/drive`, pas en ligne.
+Pour les partager :
+
+1. Deposer ces fichiers dans le dossier Drive.
+2. Ajouter pour chacun une ligne `"empreinte": "identifiant Drive"` dans `drive_manifest.json`. L'empreinte est le nom du
+   sous-dossier suivi du nom du fichier ; l'identifiant est dans le lien de partage du fichier.
+3. Valider `drive_manifest.json`, `dvc.lock` et `mlflow_data.dvc` dans Git. Un test verifie que rien ne manque.
+
+## Stockage local (facultatif, une fois par poste, depuis `projet/`)
 
 ```powershell
 .\scripts\setup_dvc.ps1                              # C:\dvc-stockage\energyflow
@@ -8,7 +46,7 @@
 ```
 
 Le chemin est ecrit dans `.dvc/config.local`, jamais dans Git. Un remote sur un disque local
-n'est pas partage : pour l'equipe, pointer vers un dossier reseau commun.
+n'est pas partage : l'equipe utilise le dossier Google Drive.
 
 ## Pipeline
 

@@ -44,7 +44,7 @@ def remove_tree(path: Path) -> None:
 def isolated_project(tmp: Path):
     """Copie le code dans tmp avec Git, DVC et un MLflow SQLite propres."""
     project = tmp / "projet"
-    ignore = shutil.ignore_patterns("__pycache__", "data", "models", "mlflow_data", "reports",
+    ignore = shutil.ignore_patterns("__pycache__", "data", "models", "mlflow_data", "*.dvc", "reports",
                                     "artifacts", "docker-output", ".venv", "dvc.lock", ".gitignore",
                                     ".git", ".dvc", ".dvcignore")
     shutil.copytree(config.ROOT, project, ignore=ignore)

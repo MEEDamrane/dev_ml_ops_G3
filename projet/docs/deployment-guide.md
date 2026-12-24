@@ -14,8 +14,10 @@ python scripts/init_env.py
 `init_env.py` crée `.env` avec un jeton d'API et un mot de passe Grafana aléatoires. Ce fichier est ignoré
 par Git. Il n'est jamais remplacé s'il existe déjà.
 
-Les données, les modèles et le registre MLflow ne sont pas dans Git. Trois possibilités :
+Les données, les modèles et le registre MLflow ne sont pas dans Git. Quatre possibilités :
 
+- **Google Drive** (depuis un clone) : `python scripts/pull_data.py`
+  (voir [dvc-guide.md](dvc-guide.md)).
 - **Archive complète** (le plus simple) : extraire `energyflow-ai-complet.zip`. Elle contient le code, l'historique
   Git, les données et le registre. Il reste à lancer `init_env.py`.
 - **Reprendre le champion existant** dans un clone : extraire `energyflow-registre-mlflow.zip` pour obtenir
