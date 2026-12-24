@@ -12,6 +12,7 @@ models/metrics.json
 artifacts/reports/largest_errors.csv
 docker-output/
 mlflow_data/
+cle-drive.json
 mlruns/
 mlflow.db
 reports/raw_validation.json

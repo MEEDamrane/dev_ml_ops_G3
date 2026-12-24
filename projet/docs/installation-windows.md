@@ -22,7 +22,7 @@ dossier temporaire : le vrai registre n'est pas touché.
 
 Le registre MLflow n'est pas dans Git. Deux possibilités :
 
-1. **Reprendre le registre existant** : extraire `energyflow-ai-complet.zip`, qui contient déjà
+1. **Reprendre le registre existant** : `dvc pull -r drive` (voir [dvc-guide.md](dvc-guide.md)), ou extraire `energyflow-ai-complet.zip`, qui contient déjà
    `mlflow_data\`, les données et les modèles, puis lancer une fois `dvc commit --force` pour remplir
    le cache DVC. `dvc status` doit ensuite être à jour.
 2. **Reconstruire** : démarrer le serveur, puis `dvc repro --force` et

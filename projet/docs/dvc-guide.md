@@ -1,6 +1,51 @@
 # Guide DVC (Sprint 6)
 
-## Mise en place (une fois par poste, depuis `projet/`)
+## Telecharger depuis Google Drive (depuis `projet/`)
+
+```powershell
+pip install -r requirements.txt      # installe aussi dvc-gdrive
+dvc pull                             # demande cle-drive.json dans projet/
+```
+
+Le remote par defaut, `drive`, est decrit dans `.dvc/config` et pointe vers le
+[dossier Drive du projet](https://drive.google.com/drive/folders/1LPvMJiizJBXtKkmrscFd0uGjjQGl4O0H).
+
+| Contenu | Suivi par |
+|---|---|
+| `data/`, `models/`, `reports/raw_validation.json` | `dvc.yaml` et `dvc.lock` |
+| `mlflow_data/` (base SQLite et artefacts) | `mlflow_data.dvc` |
+
+Il n'y a pas de `data.dvc` : ces fichiers sont deja des sorties du pipeline, et DVC refuse de suivre
+deux fois le meme fichier.
+
+`cle-drive.json` est la cle d'un compte de service Google qui a un acces en lecture seule au dossier. Le lien du
+dossier permet de le consulter dans un navigateur, mais DVC a besoin de cette cle. Elle ne va jamais dans Git.
+
+Si `mlflow_data/` a change sur le poste (serveur lance, promotion), `dvc pull` demande avant de le remplacer :
+arreter le serveur MLflow, copier le dossier ailleurs, puis `dvc pull --force`.
+
+Un remote local deja configure (`setup_dvc.ps1`) reste prioritaire : utiliser alors `dvc pull -r drive`.
+
+### Creer la cle (proprietaire du dossier, une seule fois)
+
+1. Sur https://console.cloud.google.com, creer un projet et activer « Google Drive API ».
+2. « IAM et administration », « Comptes de service » : creer un compte, sans role.
+3. Onglet « Cles » de ce compte : ajouter une cle JSON et la renommer `cle-drive.json`.
+4. Dans Drive, partager le dossier en lecture avec l'adresse du compte de service.
+
+### Publier une nouvelle version
+
+Un compte de service ne peut pas ecrire dans un Drive personnel. Apres `dvc add mlflow_data` ou `dvc repro` :
+
+```powershell
+dvc remote add --local copie C:\dvc-stockage\drive
+dvc push -r copie
+```
+
+Dans Drive, ajouter les nouveaux fichiers de `C:\dvc-stockage\drive\files\md5` aux memes emplacements,
+puis valider `dvc.lock` et `mlflow_data.dvc` dans Git.
+
+## Stockage local (facultatif, une fois par poste, depuis `projet/`)
 
 ```powershell
 .\scripts\setup_dvc.ps1                              # C:\dvc-stockage\energyflow
@@ -8,7 +53,7 @@
 ```
 
 Le chemin est ecrit dans `.dvc/config.local`, jamais dans Git. Un remote sur un disque local
-n'est pas partage : pour l'equipe, pointer vers un dossier reseau commun.
+n'est pas partage : l'equipe utilise le remote `drive`.
 
 ## Pipeline
 
