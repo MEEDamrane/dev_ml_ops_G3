@@ -6,3 +6,14 @@ __pycache__/
 models/
 .env
 .codex/
+tp/tp4/Nabila_Rizqy/docs/
+tp/tp4/Nabila_Rizqy/maintai/
+tp/tp4/Nabila_Rizqy/tests/
+tp/tp4/Nabila_Rizqy/ui/
+tp/tp4/Nabila_Rizqy/web/
+tp/tp4/Nabila_Rizqy/.env.example
+tp/tp4/Nabila_Rizqy/.gitignore
+tp/tp4/Nabila_Rizqy/README.md
+tp/tp4/Nabila_Rizqy/pytest.ini
+tp/tp4/Nabila_Rizqy/releve.json
+tp/tp4/Nabila_Rizqy/requirements.txt
